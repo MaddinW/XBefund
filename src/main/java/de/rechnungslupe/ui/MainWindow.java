@@ -1,0 +1,816 @@
+package de.rechnungslupe.ui;
+
+import de.rechnungslupe.AppInfo;
+import de.rechnungslupe.AppPaths;
+import de.rechnungslupe.engine.InvoiceValidator;
+import de.rechnungslupe.model.Finding;
+import de.rechnungslupe.model.Severity;
+import de.rechnungslupe.model.ValidationResult;
+import de.rechnungslupe.model.Verdict;
+import de.rechnungslupe.report.HtmlReport;
+
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableRowSorter;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultHighlighter;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.transform.stream.StreamSource;
+import java.awt.*;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.dnd.DnDConstants;
+import java.awt.dnd.DropTarget;
+import java.awt.dnd.DropTargetAdapter;
+import java.awt.dnd.DropTargetDragEvent;
+import java.awt.dnd.DropTargetDropEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.geom.Rectangle2D;
+import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.OptionalInt;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Hauptfenster: Dateiliste, Urteile beider Prüfer, Befundtabelle und XML-Ansicht. */
+public final class MainWindow extends JFrame {
+
+    private static final Color GREEN = new Color(46, 125, 50);
+    private static final Color RED = new Color(198, 40, 40);
+    private static final Color GRAY = new Color(117, 117, 117);
+    private static final Color ORANGE = new Color(178, 106, 0);
+    private static final Color BLUE = new Color(21, 101, 192);
+    private static final Color HIGHLIGHT = new Color(255, 235, 150);
+    private static final int DEFAULT_LIST_WIDTH = 260;
+
+    /** Eine Datei in der Liste samt Prüfergebnis. */
+    private static final class Entry {
+        final Path file;
+        ValidationResult result;
+        String error;
+        String xmlText = "";
+        byte[] xmlRaw;
+        XmlLineIndex index = XmlLineIndex.build("");
+
+        Entry(Path file) {
+            this.file = file;
+        }
+
+        boolean pending() {
+            return result == null && error == null;
+        }
+    }
+
+    private final InvoiceValidator validator;
+    private final AppInfo.Versions versions;
+    private final AppPaths paths;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "pruefung");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private final DefaultListModel<Entry> entries = new DefaultListModel<>();
+    private final JList<Entry> fileList = new JList<>(entries);
+
+    private final JLabel titleLabel = new JLabel(" ");
+    private final JLabel formatLabel = new JLabel(" ");
+    private final JLabel overallBadge = badge();
+    private final JLabel mustangBadge = badge();
+    private final JLabel kositBadge = badge();
+    private final JLabel countLabel = new JLabel(" ");
+    private final JTextArea hintArea = new JTextArea();
+
+    private final FindingsTableModel tableModel = new FindingsTableModel();
+    private final JTable table = new JTable(tableModel);
+    private final TableRowSorter<FindingsTableModel> sorter = new TableRowSorter<>(tableModel);
+    private final JComboBox<String> severityFilter = new JComboBox<>(new String[]{"Alle Schweregrade", "Fehler und Warnungen", "Nur Fehler"});
+    private final JComboBox<String> sourceFilter = new JComboBox<>(new String[]{"Alle Prüfer", "Mustang", "KoSIT"});
+    private final JTextField searchField = new JTextField(18);
+    private final JTextArea detailArea = new JTextArea(4, 40);
+
+    private final JTextArea xmlArea = new JTextArea();
+    private final JTextArea lineNumbers = new JTextArea();
+    private final JLabel statusLabel = new JLabel(" ");
+
+    private final JButton exportButton = new JButton("Bericht (HTML) speichern…");
+    private final JButton saveXmlButton = new JButton("XML speichern…");
+
+    private JSplitPane horizontalSplit;
+    private JSplitPane verticalSplit;
+    private File lastDir = new File(System.getProperty("user.home"));
+
+    public MainWindow(AppPaths paths) {
+        super(AppInfo.NAME);
+        this.paths = paths;
+        this.versions = AppInfo.detect(paths);
+        setTitle(AppInfo.NAME + " " + versions.app());
+        this.validator = new InvoiceValidator(paths);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(1280, 820);
+        setLocationRelativeTo(null);
+
+        add(buildToolbar(), BorderLayout.NORTH);
+        add(buildCenter(), BorderLayout.CENTER);
+        setJMenuBar(buildMenuBar());
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        add(statusLabel, BorderLayout.SOUTH);
+
+        installDropTargets(getRootPane(), fileList, table, xmlArea, detailArea);
+        showEmpty();
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        super.setVisible(visible);
+        if (visible) {
+            SwingUtilities.invokeLater(this::resetLayout);
+        }
+    }
+
+    /** Stellt die Aufteilung von Dateiliste, Befunden und XML-Ansicht wieder her. */
+    private void resetLayout() {
+        horizontalSplit.setDividerLocation(DEFAULT_LIST_WIDTH);
+        verticalSplit.setDividerLocation(0.45);
+    }
+
+    // ---------------------------------------------------------------- Aufbau
+
+    private JMenuBar buildMenuBar() {
+        int ctrl = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+
+        JMenu file = new JMenu("Datei");
+        file.setMnemonic(KeyEvent.VK_D);
+        file.add(item("Rechnungen öffnen…", KeyStroke.getKeyStroke(KeyEvent.VK_O, ctrl), this::chooseFiles));
+        file.add(item("Liste leeren", null, this::clearList));
+        file.addSeparator();
+        JMenuItem export = item("Bericht (HTML) speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_S, ctrl), this::exportReport);
+        JMenuItem xml = item("XML speichern…", null, this::saveXml);
+        file.add(export);
+        file.add(xml);
+        file.addSeparator();
+        file.add(item("Beenden", null, () -> dispatchEvent(new java.awt.event.WindowEvent(this,
+                java.awt.event.WindowEvent.WINDOW_CLOSING))));
+        // Menüpunkte folgen dem Zustand der entsprechenden Schaltflächen
+        exportButton.addPropertyChangeListener("enabled", e -> export.setEnabled(exportButton.isEnabled()));
+        saveXmlButton.addPropertyChangeListener("enabled", e -> xml.setEnabled(saveXmlButton.isEnabled()));
+
+        JMenu view = new JMenu("Ansicht");
+        view.setMnemonic(KeyEvent.VK_A);
+        view.add(item("Aufteilung zurücksetzen", KeyStroke.getKeyStroke(KeyEvent.VK_0, ctrl), this::resetLayout));
+
+        JMenu info = new JMenu("Info");
+        info.setMnemonic(KeyEvent.VK_I);
+        info.add(item("Über " + AppInfo.NAME + "…", KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0),
+                () -> new AboutDialog(this, versions, paths).setVisible(true)));
+
+        JMenuBar bar = new JMenuBar();
+        bar.add(file);
+        bar.add(view);
+        bar.add(info);
+        return bar;
+    }
+
+    private static JMenuItem item(String text, KeyStroke key, Runnable action) {
+        JMenuItem item = new JMenuItem(text);
+        if (key != null) {
+            item.setAccelerator(key);
+        }
+        item.addActionListener(e -> action.run());
+        return item;
+    }
+
+    private void clearList() {
+        entries.clear();
+        showEmpty();
+    }
+
+    private JToolBar buildToolbar() {
+        JToolBar bar = new JToolBar();
+        bar.setFloatable(false);
+        JButton open = new JButton("Rechnungen öffnen…");
+        open.addActionListener(e -> chooseFiles());
+        JButton clear = new JButton("Liste leeren");
+        clear.addActionListener(e -> clearList());
+        exportButton.addActionListener(e -> exportReport());
+        saveXmlButton.addActionListener(e -> saveXml());
+        bar.add(open);
+        bar.add(clear);
+        bar.addSeparator();
+        bar.add(exportButton);
+        bar.add(saveXmlButton);
+        return bar;
+    }
+
+    private JComponent buildCenter() {
+        fileList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        fileList.setCellRenderer(new FileCellRenderer());
+        fileList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                show(fileList.getSelectedValue());
+            }
+        });
+        fileList.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_DELETE && fileList.getSelectedIndex() >= 0) {
+                    int i = fileList.getSelectedIndex();
+                    entries.remove(i);
+                    if (entries.isEmpty()) {
+                        showEmpty();
+                    } else {
+                        fileList.setSelectedIndex(Math.min(i, entries.size() - 1));
+                    }
+                }
+            }
+        });
+        JScrollPane listScroll = new JScrollPane(fileList);
+        listScroll.setPreferredSize(new Dimension(DEFAULT_LIST_WIDTH, 100));
+        listScroll.setBorder(BorderFactory.createTitledBorder("Dateien"));
+
+        // Feste, kleine Mindestgrößen: Sonst meldet die rechte Seite die Breite ihres längsten Textes
+        // (z. B. der Profil-URN) als Minimum, und der Trenner lässt sich nicht mehr nach rechts ziehen.
+        listScroll.setMinimumSize(new Dimension(120, 0));
+        JPanel right = new JPanel(new BorderLayout());
+        right.setMinimumSize(new Dimension(400, 0));
+        right.add(buildHeader(), BorderLayout.NORTH);
+        JComponent findings = buildFindingsPanel();
+        JComponent xml = buildXmlPanel();
+        findings.setMinimumSize(new Dimension(0, 120));
+        xml.setMinimumSize(new Dimension(0, 80));
+        verticalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, findings, xml);
+        verticalSplit.setResizeWeight(0.45);
+        verticalSplit.setBorder(null);
+        verticalSplit.setContinuousLayout(true);
+        right.add(verticalSplit, BorderLayout.CENTER);
+
+        horizontalSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, listScroll, right);
+        horizontalSplit.setBorder(null);
+        horizontalSplit.setContinuousLayout(true);
+        horizontalSplit.setDividerLocation(DEFAULT_LIST_WIDTH);
+        return horizontalSplit;
+    }
+
+    /** Für Oberflächentests. */
+    JSplitPane horizontalSplit() {
+        return horizontalSplit;
+    }
+
+    private JComponent buildHeader() {
+        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 17f));
+        hintArea.setFont(formatLabel.getFont());
+        hintArea.setEditable(false);
+        hintArea.setOpaque(false);
+        hintArea.setLineWrap(true);
+        hintArea.setWrapStyleWord(true);
+        hintArea.setForeground(new Color(85, 85, 85));
+        hintArea.setBorder(null);
+
+        JPanel badges = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        badges.add(overallBadge);
+        badges.add(mustangBadge);
+        badges.add(kositBadge);
+        badges.add(countLabel);
+
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 6, 10));
+        for (JComponent c : new JComponent[]{titleLabel, formatLabel, badges, hintArea}) {
+            c.setAlignmentX(Component.LEFT_ALIGNMENT);
+            p.add(c);
+            p.add(Box.createVerticalStrut(4));
+        }
+        return p;
+    }
+
+    private JComponent buildFindingsPanel() {
+        table.setRowSorter(sorter);
+        sorter.setComparator(FindingsTableModel.COL_SEVERITY,
+                (a, b) -> Integer.compare(((Finding) a).severity().ordinal(), ((Finding) b).severity().ordinal()));
+        table.setDefaultRenderer(Finding.class, new SeverityRenderer());
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN);
+        table.setRowHeight(table.getRowHeight() + 4);
+        table.setPreferredScrollableViewportSize(new Dimension(700, 160));
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getColumnModel().getColumn(FindingsTableModel.COL_SEVERITY).setPreferredWidth(90);
+        table.getColumnModel().getColumn(FindingsTableModel.COL_SOURCE).setPreferredWidth(130);
+        table.getColumnModel().getColumn(FindingsTableModel.COL_RULE).setPreferredWidth(140);
+        table.getColumnModel().getColumn(FindingsTableModel.COL_MESSAGE).setPreferredWidth(700);
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                onFindingSelected();
+            }
+        });
+
+        severityFilter.addActionListener(e -> applyFilter());
+        sourceFilter.addActionListener(e -> applyFilter());
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                applyFilter();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                applyFilter();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                applyFilter();
+            }
+        });
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        filters.add(new JLabel("Anzeigen:"));
+        filters.add(severityFilter);
+        filters.add(sourceFilter);
+        filters.add(new JLabel("Suche:"));
+        filters.add(searchField);
+
+        detailArea.setFont(formatLabel.getFont());
+        detailArea.setEditable(false);
+        detailArea.setLineWrap(true);
+        detailArea.setWrapStyleWord(true);
+        JScrollPane detailScroll = new JScrollPane(detailArea);
+        detailScroll.setBorder(BorderFactory.createTitledBorder("Details"));
+
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(filters, BorderLayout.NORTH);
+        p.add(new JScrollPane(table), BorderLayout.CENTER);
+        p.add(detailScroll, BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JComponent buildXmlPanel() {
+        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 12);
+        xmlArea.setFont(mono);
+        xmlArea.setEditable(false);
+        lineNumbers.setFont(mono);
+        lineNumbers.setEditable(false);
+        lineNumbers.setBackground(new Color(240, 240, 240));
+        lineNumbers.setForeground(GRAY);
+        lineNumbers.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 6));
+        JScrollPane scroll = new JScrollPane(xmlArea);
+        scroll.setRowHeaderView(lineNumbers);
+        scroll.setBorder(BorderFactory.createTitledBorder("Rechnungs-XML"));
+        return scroll;
+    }
+
+    private static JLabel badge() {
+        JLabel l = new JLabel(" ");
+        l.setOpaque(true);
+        l.setForeground(Color.WHITE);
+        l.setFont(l.getFont().deriveFont(Font.BOLD));
+        l.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+        return l;
+    }
+
+    // ------------------------------------------------------------ Dateien
+
+    private void chooseFiles() {
+        JFileChooser fc = new JFileChooser(lastDir);
+        fc.setMultiSelectionEnabled(true);
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Rechnungen (PDF, XML)", "pdf", "xml"));
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            lastDir = fc.getCurrentDirectory();
+            addFiles(List.of(fc.getSelectedFiles()));
+        }
+    }
+
+    /** Öffentlich, damit beim Programmstart übergebene Dateien geprüft werden können. */
+    public void addFiles(List<File> files) {
+        boolean first = entries.isEmpty();
+        for (File f : files) {
+            if (!f.isFile()) {
+                continue;
+            }
+            Entry entry = new Entry(f.toPath());
+            entries.addElement(entry);
+            if (first) {
+                fileList.setSelectedValue(entry, true);
+                first = false;
+            }
+            statusLabel.setText("Prüfe " + f.getName() + " …");
+            worker.submit(() -> run(entry));
+        }
+    }
+
+    private void run(Entry entry) {
+        try {
+            ValidationResult r = validator.validate(entry.file);
+            Path xml = r.extractedXml() != null ? r.extractedXml() : (r.format().startsWith("PDF") ? null : entry.file);
+            if (xml != null) {
+                entry.xmlRaw = Files.readAllBytes(xml);
+                entry.xmlText = prettyIfNeeded(decode(entry.xmlRaw));
+                entry.index = XmlLineIndex.build(entry.xmlText);
+            }
+            entry.result = r;
+        } catch (Exception e) {
+            entry.error = e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
+        SwingUtilities.invokeLater(() -> {
+            fileList.repaint();
+            statusLabel.setText(entry.error != null ? "Fehler bei " + entry.file.getFileName()
+                    : "Fertig: " + entry.file.getFileName());
+            if (fileList.getSelectedValue() == entry) {
+                show(entry);
+            } else if (fileList.getSelectedValue() == null) {
+                fileList.setSelectedValue(entry, true);
+            }
+        });
+    }
+
+    private static String decode(byte[] raw) {
+        try {
+            String s = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(raw)).toString();
+            return s.startsWith("﻿") ? s.substring(1) : s;
+        } catch (CharacterCodingException e) {
+            return new String(raw, StandardCharsets.ISO_8859_1);
+        }
+    }
+
+    /** XML in einer einzigen Zeile ist unlesbar und der Zeilensprung nutzlos: dann einrücken. */
+    private static String prettyIfNeeded(String xml) {
+        if (xml.lines().limit(6).count() > 5) {
+            return xml;
+        }
+        try {
+            Transformer t = TransformerFactory.newInstance(
+                    "com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl", null).newTransformer();
+            t.setOutputProperty(OutputKeys.INDENT, "yes");
+            t.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
+            StringWriter out = new StringWriter();
+            t.transform(new StreamSource(new StringReader(xml)), new StreamResult(out));
+            return out.toString();
+        } catch (Exception e) {
+            return xml;
+        }
+    }
+
+    // ------------------------------------------------------------ Anzeige
+
+    private void showEmpty() {
+        titleLabel.setText("Keine Rechnung geladen");
+        formatLabel.setText("Rechnungen (PDF oder XML) hierher ziehen oder über „Rechnungen öffnen…“ wählen.");
+        setBadge(overallBadge, "Gesamt", null);
+        setBadge(mustangBadge, "Mustang", null);
+        setBadge(kositBadge, "KoSIT", null);
+        countLabel.setText(" ");
+        hintArea.setText("");
+        tableModel.setFindings(List.of());
+        detailArea.setText("");
+        setXml("", null);
+        exportButton.setEnabled(false);
+        saveXmlButton.setEnabled(false);
+        statusLabel.setText("Bereit · " + versions.summary());
+    }
+
+    private void show(Entry entry) {
+        if (entry == null) {
+            showEmpty();
+            return;
+        }
+        titleLabel.setText(entry.file.getFileName().toString());
+        exportButton.setEnabled(entry.result != null);
+        saveXmlButton.setEnabled(entry.xmlRaw != null);
+
+        if (entry.pending()) {
+            formatLabel.setText("Wird geprüft …");
+            setBadge(overallBadge, "Gesamt", null);
+            setBadge(mustangBadge, "Mustang", null);
+            setBadge(kositBadge, "KoSIT", null);
+            countLabel.setText(" ");
+            hintArea.setText("");
+            tableModel.setFindings(List.of());
+            detailArea.setText("");
+            setXml("", null);
+            return;
+        }
+        if (entry.error != null) {
+            formatLabel.setText("Die Prüfung ist fehlgeschlagen.");
+            setBadge(overallBadge, "Gesamt", null);
+            setBadge(mustangBadge, "Mustang", null);
+            setBadge(kositBadge, "KoSIT", null);
+            countLabel.setText(" ");
+            hintArea.setText(entry.error);
+            tableModel.setFindings(List.of());
+            detailArea.setText("");
+            setXml("", null);
+            return;
+        }
+
+        ValidationResult r = entry.result;
+        formatLabel.setText("Format: " + r.format() + (r.profile().isBlank() ? "" : "   ·   Profil: " + r.profile()));
+        formatLabel.setToolTipText(formatLabel.getText());
+        setBadge(overallBadge, "Gesamt", r.valid() ? Verdict.VALID : Verdict.INVALID);
+        setBadge(mustangBadge, "Mustang", r.mustang());
+        setBadge(kositBadge, "KoSIT", r.kosit());
+        countLabel.setText("  Fehler: " + (r.count(Severity.ERROR) + r.count(Severity.FATAL))
+                + "   Warnungen: " + r.count(Severity.WARNING) + "   Hinweise: " + r.count(Severity.INFO));
+        hintArea.setText(hint(r));
+        tableModel.setFindings(r.findings());
+        applyFilter();
+        detailArea.setText("");
+        setXml(entry.xmlText, entry);
+        selectFirstError();
+    }
+
+    private static String hint(ValidationResult r) {
+        boolean xrechnung = r.profile().toLowerCase(Locale.ROOT).contains("xrechnung");
+        if (xrechnung && r.kosit() != Verdict.NOT_APPLICABLE) {
+            String text = "Für XRechnung ist das Urteil des KoSIT-Validators maßgeblich. Mustang prüft zusätzlich nach "
+                    + "ZUGFeRD-/EN-16931-Regeln und kann bei XRechnung-Extension-Rechnungen abweichen.";
+            boolean kositErrors = r.findings().stream()
+                    .anyMatch(f -> f.source() == de.rechnungslupe.model.Source.KOSIT && f.severity().isError());
+            if (r.kosit() == Verdict.VALID && kositErrors) {
+                text += " KoSIT hat die Datei trotz Fehlermeldungen als „akzeptabel“ bewertet (Bewertung laut KoSIT-Bericht).";
+            }
+            return text;
+        }
+        if (r.format().startsWith("PDF")) {
+            return "Für ZUGFeRD/Factur-X ist das Urteil von Mustang maßgeblich. KoSIT prüft nur XRechnung und "
+                    + "EN 16931 (CII/UBL); für andere Profile ist es nicht anwendbar.";
+        }
+        return "";
+    }
+
+    private void setBadge(JLabel label, String name, Verdict v) {
+        label.setText(v == null ? name + ": –" : name + ": " + v.label());
+        label.setBackground(v == null ? new Color(189, 189, 189) : switch (v) {
+            case VALID -> GREEN;
+            case INVALID -> RED;
+            case NOT_APPLICABLE -> GRAY;
+        });
+    }
+
+    private void setXml(String text, Entry entry) {
+        xmlArea.getHighlighter().removeAllHighlights();
+        xmlArea.setText(text);
+        xmlArea.setCaretPosition(0);
+        int lines = text.isEmpty() ? 0 : (int) text.lines().count();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= lines; i++) {
+            sb.append(String.format("%5d", i)).append('\n');
+        }
+        lineNumbers.setText(sb.toString());
+    }
+
+    private void selectFirstError() {
+        for (int viewRow = 0; viewRow < table.getRowCount(); viewRow++) {
+            Finding f = tableModel.get(table.convertRowIndexToModel(viewRow));
+            if (f.severity().isError()) {
+                table.setRowSelectionInterval(viewRow, viewRow);
+                return;
+            }
+        }
+    }
+
+    // -------------------------------------------------- Filter und Sprung
+
+    private void applyFilter() {
+        List<RowFilter<FindingsTableModel, Integer>> filters = new ArrayList<>();
+        int sev = severityFilter.getSelectedIndex();
+        int src = sourceFilter.getSelectedIndex();
+        String q = searchField.getText().trim().toLowerCase(Locale.ROOT);
+        filters.add(new RowFilter<>() {
+            @Override
+            public boolean include(Entry<? extends FindingsTableModel, ? extends Integer> e) {
+                Finding f = e.getModel().get(e.getIdentifier());
+                if (sev == 1 && f.severity().ordinal() < Severity.WARNING.ordinal()) {
+                    return false;
+                }
+                if (sev == 2 && !f.severity().isError()) {
+                    return false;
+                }
+                if (src == 1 && f.source() != de.rechnungslupe.model.Source.MUSTANG) {
+                    return false;
+                }
+                if (src == 2 && f.source() != de.rechnungslupe.model.Source.KOSIT) {
+                    return false;
+                }
+                return q.isEmpty() || (f.ruleId() + " " + f.message()).toLowerCase(Locale.ROOT).contains(q);
+            }
+        });
+        sorter.setRowFilter(RowFilter.andFilter(filters));
+        sorter.setSortKeys(List.of(new RowSorter.SortKey(FindingsTableModel.COL_SEVERITY, SortOrder.DESCENDING)));
+    }
+
+    private void onFindingSelected() {
+        int viewRow = table.getSelectedRow();
+        if (viewRow < 0) {
+            detailArea.setText("");
+            return;
+        }
+        Finding f = tableModel.get(table.convertRowIndexToModel(viewRow));
+        StringBuilder sb = new StringBuilder();
+        sb.append('[').append(f.source().label()).append("] ").append(f.ruleId()).append('\n').append(f.message());
+        if (!f.location().isBlank()) {
+            sb.append("\n\nFundstelle: ").append(f.location());
+        }
+        detailArea.setText(sb.toString());
+        detailArea.setCaretPosition(0);
+
+        Entry entry = fileList.getSelectedValue();
+        if (entry != null) {
+            OptionalInt line = entry.index.lineFor(f.location());
+            if (line.isPresent()) {
+                jumpToLine(line.getAsInt());
+            } else {
+                xmlArea.getHighlighter().removeAllHighlights();
+            }
+        }
+    }
+
+    private void jumpToLine(int line) {
+        try {
+            int start = xmlArea.getLineStartOffset(line - 1);
+            int end = xmlArea.getLineEndOffset(line - 1);
+            xmlArea.getHighlighter().removeAllHighlights();
+            xmlArea.getHighlighter().addHighlight(start, end, new DefaultHighlighter.DefaultHighlightPainter(HIGHLIGHT));
+            xmlArea.setCaretPosition(start);
+            Rectangle2D r = xmlArea.modelToView2D(start);
+            JViewport vp = (JViewport) xmlArea.getParent();
+            if (r != null) {
+                int y = Math.max(0, (int) r.getY() - vp.getHeight() / 2);
+                vp.setViewPosition(new Point(0, y));
+            }
+        } catch (BadLocationException ignored) {
+            // Zeile außerhalb des Textes: nichts markieren
+        }
+    }
+
+    // ---------------------------------------------------------- Aktionen
+
+    private void exportReport() {
+        Entry entry = fileList.getSelectedValue();
+        if (entry == null || entry.result == null) {
+            return;
+        }
+        String base = entry.file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        File target = chooseSaveFile(base + "-Pruefbericht.html");
+        if (target == null) {
+            return;
+        }
+        try {
+            Files.writeString(target.toPath(), HtmlReport.build(entry.result, versions), StandardCharsets.UTF_8);
+            statusLabel.setText("Bericht gespeichert: " + target);
+            if (JOptionPane.showConfirmDialog(this, "Bericht gespeichert. Jetzt im Browser öffnen?", "Bericht",
+                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().browse(target.toURI());
+            }
+        } catch (IOException e) {
+            error("Bericht konnte nicht gespeichert werden:\n" + e.getMessage());
+        }
+    }
+
+    private void saveXml() {
+        Entry entry = fileList.getSelectedValue();
+        if (entry == null || entry.xmlRaw == null) {
+            return;
+        }
+        String base = entry.file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        File target = chooseSaveFile(base + ".xml");
+        if (target == null) {
+            return;
+        }
+        try {
+            Files.write(target.toPath(), entry.xmlRaw);
+            statusLabel.setText("XML gespeichert: " + target);
+        } catch (IOException e) {
+            error("XML konnte nicht gespeichert werden:\n" + e.getMessage());
+        }
+    }
+
+    private File chooseSaveFile(String suggestedName) {
+        JFileChooser fc = new JFileChooser(lastDir);
+        fc.setSelectedFile(new File(lastDir, suggestedName));
+        if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+        lastDir = fc.getCurrentDirectory();
+        File f = fc.getSelectedFile();
+        if (f.exists() && JOptionPane.showConfirmDialog(this, f.getName() + " existiert bereits. Überschreiben?",
+                "Speichern", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return null;
+        }
+        return f;
+    }
+
+    private void error(String message) {
+        JOptionPane.showMessageDialog(this, message, AppInfo.NAME, JOptionPane.ERROR_MESSAGE);
+    }
+
+    // ------------------------------------------------------- Drag & Drop
+
+    private void installDropTargets(JComponent... components) {
+        DropTargetAdapter adapter = new DropTargetAdapter() {
+            @Override
+            public void dragEnter(DropTargetDragEvent e) {
+                if (e.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+                    e.acceptDrag(DnDConstants.ACTION_COPY);
+                } else {
+                    e.rejectDrag();
+                }
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public void drop(DropTargetDropEvent e) {
+                try {
+                    if (!e.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+                        e.rejectDrop();
+                        return;
+                    }
+                    e.acceptDrop(DnDConstants.ACTION_COPY);
+                    List<File> files = (List<File>) e.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
+                    e.dropComplete(true);
+                    addFiles(files);
+                } catch (Exception ex) {
+                    e.dropComplete(false);
+                }
+            }
+        };
+        for (JComponent c : components) {
+            new DropTarget(c, DnDConstants.ACTION_COPY, adapter, true);
+        }
+    }
+
+    // ------------------------------------------------------- Renderer
+
+    private static final class FileCellRenderer extends DefaultListCellRenderer {
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
+            Entry e = (Entry) value;
+            String mark;
+            Color color;
+            if (e.pending()) {
+                mark = "…";
+                color = GRAY;
+            } else if (e.error != null) {
+                mark = "!";
+                color = ORANGE;
+            } else if (e.result.valid()) {
+                mark = "✔";
+                color = GREEN;
+            } else {
+                mark = "✖";
+                color = RED;
+            }
+            JLabel l = (JLabel) super.getListCellRendererComponent(list, mark + "  " + e.file.getFileName(), index, selected, focus);
+            if (!selected) {
+                l.setForeground(color);
+            }
+            l.setToolTipText(e.file.toString());
+            return l;
+        }
+    }
+
+    private static final class SeverityRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
+            Finding f = (Finding) value;
+            JLabel l = (JLabel) super.getTableCellRendererComponent(t, FindingsTableModel.severityLabel(f), selected, focus, row, col);
+            if (!selected) {
+                l.setForeground(switch (f.severity()) {
+                    case ERROR, FATAL -> RED;
+                    case WARNING -> ORANGE;
+                    case INFO -> BLUE;
+                });
+            }
+            l.setFont(l.getFont().deriveFont(Font.BOLD));
+            return l;
+        }
+    }
+
+    // ---------------------------------------------------------- Start
+
+    public static void start(AppPaths paths, List<File> initialFiles) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+                // Standard-Look-and-Feel genügt
+            }
+            MainWindow w = new MainWindow(paths);
+            w.setVisible(true);
+            if (!initialFiles.isEmpty()) {
+                w.addFiles(initialFiles);
+            }
+        });
+    }
+}

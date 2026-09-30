@@ -1,0 +1,13 @@
+* text=auto
+
+# Windows-Skripte
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binärdateien
+*.jar binary
+*.png binary
+*.pdf binary
+
+# Offizielle KoSIT-Prüfkonfiguration unverändert (byte-genau wie im Release) ablegen
+/config/** -text

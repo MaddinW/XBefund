@@ -1,0 +1,19 @@
+# Portable Werkzeuge (JDK, Maven) – werden lokal abgelegt, siehe README
+/tools/
+
+# Erzeugte Dateien
+/target/
+/build/
+/dist/
+/out/
+
+# Sicherungen von packaging\update.ps1
+/backup/
+
+# Beispielrechnungen aus fremden Repositories – packaging\samples.ps1 holt den festgelegten Stand
+/samples/
+
+# Editoren
+.idea/
+*.iml
+.vscode/
