@@ -5,11 +5,21 @@ Offline-Werkzeug zur genauen Untersuchung von E-Rechnungen (XRechnung, ZUGFeRD/F
 - **Mustang** (ZUGFeRD/Factur-X, PDF/A-3, EN 16931) als Bibliothek
 - **KoSIT-Validator** mit der XRechnung-Prüfkonfiguration (UBL und CII), läuft als eigener Prozess
 - Ergebnis je Prüfer getrennt; Sprung von jedem Befund zur Stelle im XML; HTML-Prüfbericht
+- Rechnungsvorschau mit den Daten der Rechnung, gegliedert nach EN 16931 (BT-/BG-Nummern), auch als PDF
 
 ## Benutzen
 
 `dist\Rechnungslupe\Rechnungslupe.exe` starten oder Rechnungen (PDF/XML) darauf ziehen.
 Die Runtime ist enthalten, es muss nichts installiert werden.
+
+**Rechnungsvorschau:** Reiter „Rechnungsvorschau“ (Strg+2) zeigt Kopfdaten, Verkäufer, Käufer, Zahlung, Positionen,
+Steuer und Summen mit den Geschäftsbegriffen der EN 16931 (z. B. BT-31 USt-IdNr.). Pflichtangaben, die im XML
+fehlen, stehen rot oben und an der Stelle; wichtige Angaben ohne Wert (z. B. Verkäuferkennung) erscheinen als
+„nicht angegeben“. Über „Vorschau als PDF…“ (Strg+P) wird sie als A4-PDF gespeichert. Die PDF ist eine
+Datenvorschau aus dem XML, kein Original-Rechnungsdokument. Ohne Oberfläche:
+`Rechnungslupe.exe --pdf rechnung.xml vorschau.pdf` (die Runtime-`java.exe` mit `de.rechnungslupe.Main --pdf …`).
+Unterstützt werden UBL (Invoice, CreditNote) und CII; die Schrift ist Arial aus dem Windows-Schriftenordner,
+sonst Helvetica.
 
 ## Einrichten (neuer Rechner)
 

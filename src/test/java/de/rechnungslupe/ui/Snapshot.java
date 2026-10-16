@@ -25,6 +25,10 @@ public final class Snapshot {
             holder[0].addFiles(Arrays.stream(args).skip(1).map(File::new).toList());
         });
         Thread.sleep(Long.getLong("wait", 15000));
+        SwingUtilities.invokeAndWait(() -> holder[0].selectTab(Integer.getInteger("tab", 0)));
+        Thread.sleep(800);
+        SwingUtilities.invokeAndWait(() -> holder[0].scrollPreview(Double.parseDouble(System.getProperty("scroll", "0"))));
+        Thread.sleep(800);
         SwingUtilities.invokeAndWait(() -> {
             MainWindow w = holder[0];
             BufferedImage img = new BufferedImage(w.getWidth(), w.getHeight(), BufferedImage.TYPE_INT_RGB);

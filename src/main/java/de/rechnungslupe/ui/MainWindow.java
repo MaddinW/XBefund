@@ -7,6 +7,10 @@ import de.rechnungslupe.model.Finding;
 import de.rechnungslupe.model.Severity;
 import de.rechnungslupe.model.ValidationResult;
 import de.rechnungslupe.model.Verdict;
+import de.rechnungslupe.preview.InvoiceParser;
+import de.rechnungslupe.preview.InvoiceView;
+import de.rechnungslupe.preview.PreviewHtml;
+import de.rechnungslupe.preview.PreviewPdf;
 import de.rechnungslupe.report.HtmlReport;
 
 import javax.swing.*;
@@ -16,6 +20,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.html.HTMLEditorKit;
+import javax.swing.text.html.StyleSheet;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
@@ -67,6 +73,8 @@ public final class MainWindow extends JFrame {
         String xmlText = "";
         byte[] xmlRaw;
         XmlLineIndex index = XmlLineIndex.build("");
+        InvoiceView preview;
+        String previewError;
 
         Entry(Path file) {
             this.file = file;
@@ -111,6 +119,10 @@ public final class MainWindow extends JFrame {
 
     private final JButton exportButton = new JButton("Bericht (HTML) speichern…");
     private final JButton saveXmlButton = new JButton("XML speichern…");
+    private final JButton pdfButton = new JButton("Vorschau als PDF…");
+
+    private final JTabbedPane tabs = new JTabbedPane();
+    private final JEditorPane previewPane = new JEditorPane();
 
     private JSplitPane horizontalSplit;
     private JSplitPane verticalSplit;
@@ -132,7 +144,7 @@ public final class MainWindow extends JFrame {
         statusLabel.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
         add(statusLabel, BorderLayout.SOUTH);
 
-        installDropTargets(getRootPane(), fileList, table, xmlArea, detailArea);
+        installDropTargets(getRootPane(), fileList, table, xmlArea, detailArea, previewPane);
         showEmpty();
     }
 
@@ -162,7 +174,9 @@ public final class MainWindow extends JFrame {
         file.addSeparator();
         JMenuItem export = item("Bericht (HTML) speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_S, ctrl), this::exportReport);
         JMenuItem xml = item("XML speichern…", null, this::saveXml);
+        JMenuItem pdf = item("Rechnungsvorschau als PDF speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_P, ctrl), this::exportPdf);
         file.add(export);
+        file.add(pdf);
         file.add(xml);
         file.addSeparator();
         file.add(item("Beenden", null, () -> dispatchEvent(new java.awt.event.WindowEvent(this,
@@ -170,9 +184,14 @@ public final class MainWindow extends JFrame {
         // Menüpunkte folgen dem Zustand der entsprechenden Schaltflächen
         exportButton.addPropertyChangeListener("enabled", e -> export.setEnabled(exportButton.isEnabled()));
         saveXmlButton.addPropertyChangeListener("enabled", e -> xml.setEnabled(saveXmlButton.isEnabled()));
+        pdfButton.addPropertyChangeListener("enabled", e -> pdf.setEnabled(pdfButton.isEnabled()));
+        pdf.setEnabled(false);
 
         JMenu view = new JMenu("Ansicht");
         view.setMnemonic(KeyEvent.VK_A);
+        view.add(item("Prüfergebnis", KeyStroke.getKeyStroke(KeyEvent.VK_1, ctrl), () -> tabs.setSelectedIndex(0)));
+        view.add(item("Rechnungsvorschau", KeyStroke.getKeyStroke(KeyEvent.VK_2, ctrl), () -> tabs.setSelectedIndex(1)));
+        view.addSeparator();
         view.add(item("Aufteilung zurücksetzen", KeyStroke.getKeyStroke(KeyEvent.VK_0, ctrl), this::resetLayout));
 
         JMenu info = new JMenu("Info");
@@ -210,10 +229,13 @@ public final class MainWindow extends JFrame {
         clear.addActionListener(e -> clearList());
         exportButton.addActionListener(e -> exportReport());
         saveXmlButton.addActionListener(e -> saveXml());
+        pdfButton.addActionListener(e -> exportPdf());
+        pdfButton.setEnabled(false);
         bar.add(open);
         bar.add(clear);
         bar.addSeparator();
         bar.add(exportButton);
+        bar.add(pdfButton);
         bar.add(saveXmlButton);
         return bar;
     }
@@ -258,7 +280,10 @@ public final class MainWindow extends JFrame {
         verticalSplit.setResizeWeight(0.45);
         verticalSplit.setBorder(null);
         verticalSplit.setContinuousLayout(true);
-        right.add(verticalSplit, BorderLayout.CENTER);
+
+        tabs.addTab("Prüfergebnis", verticalSplit);
+        tabs.addTab("Rechnungsvorschau", buildPreviewPanel());
+        right.add(tabs, BorderLayout.CENTER);
 
         horizontalSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, listScroll, right);
         horizontalSplit.setBorder(null);
@@ -270,6 +295,44 @@ public final class MainWindow extends JFrame {
     /** Für Oberflächentests. */
     JSplitPane horizontalSplit() {
         return horizontalSplit;
+    }
+
+    /** Für Oberflächentests: wählt den Reiter (0 Prüfergebnis, 1 Rechnungsvorschau). */
+    void selectTab(int index) {
+        tabs.setSelectedIndex(index);
+    }
+
+    /** Für Oberflächentests: scrollt die Rechnungsvorschau an einen Bruchteil ihrer Höhe. */
+    void scrollPreview(double fraction) {
+        JScrollBar bar = ((JScrollPane) previewPane.getParent().getParent()).getVerticalScrollBar();
+        bar.setValue((int) ((bar.getMaximum() - bar.getVisibleAmount()) * fraction));
+    }
+
+    private JComponent buildPreviewPanel() {
+        HTMLEditorKit kit = new HTMLEditorKit();
+        StyleSheet css = new StyleSheet();
+        css.addStyleSheet(kit.getStyleSheet());
+        for (String rule : PreviewHtml.STYLESHEET.split("\n")) {
+            css.addRule(rule);
+        }
+        kit.setStyleSheet(css);
+        previewPane.setEditorKit(kit);
+        previewPane.setEditable(false);
+        previewPane.setMinimumSize(new Dimension(0, 0));
+        JScrollPane scroll = new JScrollPane(previewPane);
+        scroll.setMinimumSize(new Dimension(0, 80));
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getVerticalScrollBar().setUnitIncrement(24);
+        return scroll;
+    }
+
+    private void setPreview(String html) {
+        previewPane.setText(html);
+        previewPane.setCaretPosition(0);
+    }
+
+    private void setPreviewMessage(String message) {
+        setPreview("<html><body><p class=\"sub\">" + message.replace("&", "&amp;").replace("<", "&lt;") + "</p></body></html>");
     }
 
     private JComponent buildHeader() {
@@ -416,6 +479,13 @@ public final class MainWindow extends JFrame {
                 entry.xmlRaw = Files.readAllBytes(xml);
                 entry.xmlText = prettyIfNeeded(decode(entry.xmlRaw));
                 entry.index = XmlLineIndex.build(entry.xmlText);
+                try {
+                    entry.preview = InvoiceParser.parse(entry.xmlRaw);
+                } catch (InvoiceParser.UnsupportedInvoiceException e) {
+                    entry.previewError = e.getMessage();
+                }
+            } else {
+                entry.previewError = "Die Datei enthält kein Rechnungs-XML. Eine Vorschau ist nicht möglich.";
             }
             entry.result = r;
         } catch (Exception e) {
@@ -475,8 +545,10 @@ public final class MainWindow extends JFrame {
         tableModel.setFindings(List.of());
         detailArea.setText("");
         setXml("", null);
+        setPreviewMessage("Keine Rechnung geladen.");
         exportButton.setEnabled(false);
         saveXmlButton.setEnabled(false);
+        pdfButton.setEnabled(false);
         statusLabel.setText("Bereit · " + versions.summary());
     }
 
@@ -488,8 +560,10 @@ public final class MainWindow extends JFrame {
         titleLabel.setText(entry.file.getFileName().toString());
         exportButton.setEnabled(entry.result != null);
         saveXmlButton.setEnabled(entry.xmlRaw != null);
+        pdfButton.setEnabled(entry.preview != null);
 
         if (entry.pending()) {
+            setPreviewMessage("Wird geprüft …");
             formatLabel.setText("Wird geprüft …");
             setBadge(overallBadge, "Gesamt", null);
             setBadge(mustangBadge, "Mustang", null);
@@ -502,6 +576,7 @@ public final class MainWindow extends JFrame {
             return;
         }
         if (entry.error != null) {
+            setPreviewMessage("Die Prüfung ist fehlgeschlagen, deshalb gibt es keine Vorschau.");
             formatLabel.setText("Die Prüfung ist fehlgeschlagen.");
             setBadge(overallBadge, "Gesamt", null);
             setBadge(mustangBadge, "Mustang", null);
@@ -527,6 +602,11 @@ public final class MainWindow extends JFrame {
         applyFilter();
         detailArea.setText("");
         setXml(entry.xmlText, entry);
+        if (entry.preview != null) {
+            setPreview(PreviewHtml.render(entry.preview, entry.file.getFileName().toString()));
+        } else {
+            setPreviewMessage(entry.previewError == null ? "Keine Vorschau verfügbar." : entry.previewError);
+        }
         selectFirstError();
     }
 
@@ -676,6 +756,48 @@ public final class MainWindow extends JFrame {
         } catch (IOException e) {
             error("Bericht konnte nicht gespeichert werden:\n" + e.getMessage());
         }
+    }
+
+    private void exportPdf() {
+        Entry entry = fileList.getSelectedValue();
+        if (entry == null || entry.preview == null) {
+            return;
+        }
+        String base = entry.file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        File target = chooseSaveFile(base + "-Vorschau.pdf");
+        if (target == null) {
+            return;
+        }
+        InvoiceView view = entry.preview;
+        String fileName = entry.file.getFileName().toString();
+        statusLabel.setText("PDF wird erzeugt …");
+        pdfButton.setEnabled(false);
+        // FOP braucht beim ersten Aufruf einige Sekunden: nicht auf dem Oberflächen-Thread
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                PreviewPdf.write(view, fileName, AppInfo.NAME + " " + versions.app(), target.toPath());
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                Entry current = fileList.getSelectedValue();
+                pdfButton.setEnabled(current != null && current.preview != null);
+                try {
+                    get();
+                    statusLabel.setText("PDF gespeichert: " + target);
+                    if (JOptionPane.showConfirmDialog(MainWindow.this, "PDF gespeichert. Jetzt öffnen?", "Rechnungsvorschau",
+                            JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                        Desktop.getDesktop().open(target);
+                    }
+                } catch (Exception e) {
+                    Throwable cause = e.getCause() == null ? e : e.getCause();
+                    statusLabel.setText("PDF konnte nicht erzeugt werden");
+                    error("Das PDF konnte nicht erzeugt werden:\n" + cause.getMessage());
+                }
+            }
+        }.execute();
     }
 
     private void saveXml() {

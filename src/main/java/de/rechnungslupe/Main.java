@@ -4,6 +4,10 @@ import de.rechnungslupe.engine.InvoiceValidator;
 import de.rechnungslupe.model.Finding;
 import de.rechnungslupe.model.Severity;
 import de.rechnungslupe.model.ValidationResult;
+import de.rechnungslupe.preview.InvoiceParser;
+import de.rechnungslupe.preview.InvoiceSource;
+import de.rechnungslupe.preview.InvoiceView;
+import de.rechnungslupe.preview.PreviewPdf;
 import de.rechnungslupe.ui.MainWindow;
 
 import javax.swing.JOptionPane;
@@ -44,6 +48,10 @@ public final class Main {
             return;
         }
 
+        if (args.length > 0 && args[0].equals("--pdf")) {
+            System.exit(runPdf(Arrays.copyOfRange(args, 1, args.length), AppInfo.detect(paths)));
+        }
+
         if (cli) {
             runCli(paths, problem, Arrays.copyOfRange(args, 1, args.length));
             return;
@@ -53,6 +61,25 @@ public final class Main {
             System.exit(2);
         }
         MainWindow.start(paths, Arrays.stream(args).map(File::new).toList());
+    }
+
+    /** --pdf eingabe.(xml|pdf) ausgabe.pdf: schreibt die Rechnungsvorschau als PDF, ohne Oberfläche. */
+    private static int runPdf(String[] args, AppInfo.Versions versions) {
+        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        if (args.length != 2) {
+            out.println("Aufruf: Rechnungslupe --pdf <rechnung.xml|rechnung.pdf> <vorschau.pdf>");
+            return 2;
+        }
+        try {
+            Path in = Paths.get(args[0]);
+            InvoiceView view = InvoiceParser.parse(InvoiceSource.xmlBytes(in));
+            PreviewPdf.write(view, in.getFileName().toString(), AppInfo.NAME + " " + versions.app(), Paths.get(args[1]));
+            out.println("PDF geschrieben: " + args[1] + " (" + Files.size(Paths.get(args[1])) + " Bytes)");
+            return 0;
+        } catch (Exception e) {
+            out.println("Fehler: " + e.getMessage());
+            return 1;
+        }
     }
 
     private static void runCli(AppPaths paths, String problem, String[] args) throws Exception {
