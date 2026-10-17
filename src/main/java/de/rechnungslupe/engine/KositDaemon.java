@@ -31,7 +31,11 @@ final class KositDaemon {
     private static final int WORKER_THREADS = 2;
 
     private final AppPaths paths;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    // Nur Verbindungen zu 127.0.0.1: niemals über einen (Firmen-)Proxy
+    private final HttpClient http = HttpClient.newBuilder()
+            .proxy(HttpClient.Builder.NO_PROXY)
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
     private final AtomicInteger active = new AtomicInteger();
     private volatile long lastUse = System.nanoTime();
 

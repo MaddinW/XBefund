@@ -15,7 +15,7 @@ $dist = Join-Path $root 'dist'
 $app = Join-Path $dist 'Rechnungslupe'
 
 # Module: Ergebnis von jdeps für Programm, Bibliotheken und KoSIT-Validator, ergänzt um dynamisch geladene.
-$modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.httpserver,jdk.xml.dom,jdk.unsupported,jdk.zipfs'
+$modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.httpserver,jdk.xml.dom,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.crypto.mscapi'
 
 Write-Host '1/5 Maven-Build'
 & $mvn -q -B -DskipTests package

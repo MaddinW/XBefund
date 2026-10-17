@@ -196,6 +196,12 @@ public final class MainWindow extends JFrame {
 
         JMenu info = new JMenu("Info");
         info.setMnemonic(KeyEvent.VK_I);
+        info.add(item("Nach Updates suchen…", null, () -> {
+            UpdateDialog dialog = new UpdateDialog(this, versions, paths);
+            dialog.start();
+            dialog.setVisible(true);
+        }));
+        info.addSeparator();
         info.add(item("Über " + AppInfo.NAME + "…", KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0),
                 () -> new AboutDialog(this, versions, paths).setVisible(true)));
 

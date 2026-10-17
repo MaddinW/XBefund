@@ -51,6 +51,9 @@ final class AboutDialog extends JDialog {
         JLabel privacy = new JLabel("Alle Prüfungen laufen lokal. Rechnungsdaten verlassen den Rechner nicht.");
         privacy.setForeground(new Color(46, 125, 50));
         add(content, c, privacy, 2);
+        JLabel network = new JLabel("Netzzugriff nur auf Wunsch: „Nach Updates suchen“ fragt Versionsnummern bei GitHub und Maven Central ab.");
+        network.setForeground(new Color(85, 85, 85));
+        add(content, c, network, 2);
 
         section(content, c, "Programm", program);
         section(content, c, "Prüfer und Regelwerke", checkers);

@@ -9,6 +9,7 @@ import de.rechnungslupe.preview.InvoiceSource;
 import de.rechnungslupe.preview.InvoiceView;
 import de.rechnungslupe.preview.PreviewPdf;
 import de.rechnungslupe.ui.MainWindow;
+import de.rechnungslupe.update.UpdateCheck;
 
 import javax.swing.JOptionPane;
 import java.io.File;
@@ -32,6 +33,9 @@ public final class Main {
 
     public static void main(String[] args) throws Exception {
         VERAPDF_LOG.setLevel(Level.SEVERE);
+        // Für die Update-Abfrage: den in Windows eingestellten Proxy verwenden. Muss vor der ersten
+        // Netzwerknutzung gesetzt sein; die lokale Verbindung zum KoSIT-Dienst umgeht den Proxy ausdrücklich.
+        System.setProperty("java.net.useSystemProxies", System.getProperty("java.net.useSystemProxies", "true"));
         AppPaths paths = AppPaths.fromSystem();
         String problem = paths.checkInstallation();
         boolean cli = args.length > 0 && args[0].equals("--cli");
@@ -48,6 +52,10 @@ public final class Main {
             return;
         }
 
+        if (args.length > 0 && args[0].equals("--updates")) {
+            System.exit(runUpdates(paths, AppInfo.detect(paths)));
+        }
+
         if (args.length > 0 && args[0].equals("--pdf")) {
             System.exit(runPdf(Arrays.copyOfRange(args, 1, args.length), AppInfo.detect(paths)));
         }
@@ -61,6 +69,22 @@ public final class Main {
             System.exit(2);
         }
         MainWindow.start(paths, Arrays.stream(args).map(File::new).toList());
+    }
+
+    /** --updates: fragt die neuesten Versionen ab und gibt sie aus. Exit 0 aktuell, 1 Update verfügbar, 2 Abfrage gescheitert. */
+    private static int runUpdates(AppPaths paths, AppInfo.Versions versions) {
+        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        var items = UpdateCheck.run(versions, paths, versions.app());
+        boolean update = false;
+        boolean failed = false;
+        for (UpdateCheck.Item i : items) {
+            out.printf("%-22s eingesetzt %-12s neueste %-12s %s%s%n", i.name(), i.installed(),
+                    i.latest().isEmpty() ? "-" : i.latest(), i.status().label(),
+                    i.note().isEmpty() ? "" : "  (" + i.note() + ")");
+            update |= i.status() == UpdateCheck.Status.UPDATE;
+            failed |= i.status() == UpdateCheck.Status.FAILED;
+        }
+        return failed ? 2 : update ? 1 : 0;
     }
 
     /** --pdf eingabe.(xml|pdf) ausgabe.pdf: schreibt die Rechnungsvorschau als PDF, ohne Oberfläche. */
