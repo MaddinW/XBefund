@@ -7,6 +7,8 @@ import de.rechnungslupe.model.Finding;
 import de.rechnungslupe.model.Severity;
 import de.rechnungslupe.model.ValidationResult;
 import de.rechnungslupe.model.Verdict;
+import de.rechnungslupe.preview.Attachments;
+import de.rechnungslupe.preview.Attachments.Attachment;
 import de.rechnungslupe.preview.InvoiceParser;
 import de.rechnungslupe.preview.InvoiceView;
 import de.rechnungslupe.preview.PreviewHtml;
@@ -64,6 +66,8 @@ public final class MainWindow extends JFrame {
     private static final Color BLUE = new Color(21, 101, 192);
     private static final Color HIGHLIGHT = new Color(255, 235, 150);
     private static final int DEFAULT_LIST_WIDTH = 260;
+    private static final int ATTACHMENTS_TAB = 2;
+    private static final String ATTACHMENTS_TITLE = "Anhänge";
 
     /** Eine Datei in der Liste samt Prüfergebnis. */
     private static final class Entry {
@@ -75,6 +79,7 @@ public final class MainWindow extends JFrame {
         XmlLineIndex index = XmlLineIndex.build("");
         InvoiceView preview;
         String previewError;
+        List<Attachment> attachments = List.of();
 
         Entry(Path file) {
             this.file = file;
@@ -123,6 +128,8 @@ public final class MainWindow extends JFrame {
 
     private final JTabbedPane tabs = new JTabbedPane();
     private final JEditorPane previewPane = new JEditorPane();
+    private final AttachmentsPanel attachmentsPanel = new AttachmentsPanel(
+            name -> chooseSaveFile(name), text -> statusLabel.setText(text), text -> error(text));
 
     private JSplitPane horizontalSplit;
     private JSplitPane verticalSplit;
@@ -191,6 +198,7 @@ public final class MainWindow extends JFrame {
         view.setMnemonic(KeyEvent.VK_A);
         view.add(item("Prüfergebnis", KeyStroke.getKeyStroke(KeyEvent.VK_1, ctrl), () -> tabs.setSelectedIndex(0)));
         view.add(item("Rechnungsvorschau", KeyStroke.getKeyStroke(KeyEvent.VK_2, ctrl), () -> tabs.setSelectedIndex(1)));
+        view.add(item("Anhänge", KeyStroke.getKeyStroke(KeyEvent.VK_3, ctrl), () -> tabs.setSelectedIndex(2)));
         view.addSeparator();
         view.add(item("Aufteilung zurücksetzen", KeyStroke.getKeyStroke(KeyEvent.VK_0, ctrl), this::resetLayout));
 
@@ -289,6 +297,7 @@ public final class MainWindow extends JFrame {
 
         tabs.addTab("Prüfergebnis", verticalSplit);
         tabs.addTab("Rechnungsvorschau", buildPreviewPanel());
+        tabs.addTab(ATTACHMENTS_TITLE, attachmentsPanel);
         right.add(tabs, BorderLayout.CENTER);
 
         horizontalSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, listScroll, right);
@@ -485,6 +494,7 @@ public final class MainWindow extends JFrame {
                 entry.xmlRaw = Files.readAllBytes(xml);
                 entry.xmlText = prettyIfNeeded(decode(entry.xmlRaw));
                 entry.index = XmlLineIndex.build(entry.xmlText);
+                entry.attachments = Attachments.parse(entry.xmlRaw);
                 try {
                     entry.preview = InvoiceParser.parse(entry.xmlRaw);
                 } catch (InvoiceParser.UnsupportedInvoiceException e) {
@@ -552,6 +562,7 @@ public final class MainWindow extends JFrame {
         detailArea.setText("");
         setXml("", null);
         setPreviewMessage("Keine Rechnung geladen.");
+        setAttachments(List.of());
         exportButton.setEnabled(false);
         saveXmlButton.setEnabled(false);
         pdfButton.setEnabled(false);
@@ -570,6 +581,7 @@ public final class MainWindow extends JFrame {
 
         if (entry.pending()) {
             setPreviewMessage("Wird geprüft …");
+            setAttachments(List.of());
             formatLabel.setText("Wird geprüft …");
             setBadge(overallBadge, "Gesamt", null);
             setBadge(mustangBadge, "Mustang", null);
@@ -583,6 +595,7 @@ public final class MainWindow extends JFrame {
         }
         if (entry.error != null) {
             setPreviewMessage("Die Prüfung ist fehlgeschlagen, deshalb gibt es keine Vorschau.");
+            setAttachments(List.of());
             formatLabel.setText("Die Prüfung ist fehlgeschlagen.");
             setBadge(overallBadge, "Gesamt", null);
             setBadge(mustangBadge, "Mustang", null);
@@ -613,7 +626,14 @@ public final class MainWindow extends JFrame {
         } else {
             setPreviewMessage(entry.previewError == null ? "Keine Vorschau verfügbar." : entry.previewError);
         }
+        setAttachments(entry.attachments);
         selectFirstError();
+    }
+
+    private void setAttachments(List<Attachment> attachments) {
+        attachmentsPanel.setAttachments(attachments);
+        tabs.setTitleAt(ATTACHMENTS_TAB, attachments.isEmpty() ? ATTACHMENTS_TITLE
+                : ATTACHMENTS_TITLE + " (" + attachments.size() + ")");
     }
 
     private static String hint(ValidationResult r) {

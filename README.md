@@ -21,6 +21,12 @@ Datenvorschau aus dem XML, kein Original-Rechnungsdokument. Ohne Oberfläche:
 Unterstützt werden UBL (Invoice, CreditNote) und CII; die Schrift ist Arial aus dem Windows-Schriftenordner,
 sonst Helvetica.
 
+**Eingebettete Anhänge:** Enthält die Rechnung Dateien im XML (BT-125, UBL `EmbeddedDocumentBinaryObject`,
+CII `AttachmentBinaryObject`), erscheint der Reiter „Anhänge“ (Strg+3) mit der Anzahl. PDFs und Bilder (PNG, JPEG, GIF)
+werden direkt angezeigt (Zoom: Seitenbreite bis 200 %), jeder Anhang lässt sich speichern. „Extern öffnen“ gibt nur
+PDF und Bilder an das Betriebssystem weiter, andere Dateitypen werden nie ausgeführt. Dateinamen aus der Rechnung
+werden vor dem Speichern von Pfadanteilen und Sonderzeichen bereinigt.
+
 ## Einrichten (neuer Rechner)
 
 Nicht im Repository sind die portablen Werkzeuge (`tools\`) und die Beispielrechnungen (`samples\`).
