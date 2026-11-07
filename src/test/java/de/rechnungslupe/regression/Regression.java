@@ -210,8 +210,8 @@ public final class Regression {
         newRules.forEach(removed::remove);
         List<String> added = new ArrayList<>(newRules);
         oldRules.forEach(added::remove);
-        removed.removeIf(String::isBlank);
-        added.removeIf(String::isBlank);
+        removed.removeIf(rule -> rule.isBlank());
+        added.removeIf(rule -> rule.isBlank());
         if (!removed.isEmpty()) {
             out.println("           weggefallen: " + String.join(", ", removed));
         }

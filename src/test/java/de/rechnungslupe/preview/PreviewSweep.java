@@ -53,7 +53,7 @@ public final class PreviewSweep {
                 }
             } catch (InvoiceParser.UnsupportedInvoiceException | java.io.IOException e) {
                 noInvoice++;
-                reasons.merge(e.getMessage().replaceAll("\\(Wurzelelement: .*?\\)", "(…)").split("\\.")[0], 1, Integer::sum);
+                reasons.merge(e.getMessage().replaceAll("\\(Wurzelelement: .*?\\)", "(…)").split("\\.")[0], 1, (previous, increment) -> previous + increment);
             } catch (Throwable e) {
                 crashed++;
                 out.println("ABSTURZ " + f + ": " + e);

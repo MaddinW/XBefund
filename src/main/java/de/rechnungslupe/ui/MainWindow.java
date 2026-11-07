@@ -803,7 +803,7 @@ public final class MainWindow extends JFrame {
     private void updateBatchActions() {
         selectAllButton.setEnabled(java.util.Collections.list(entries.elements()).stream().anyMatch(e -> !e.pending()));
         List<Entry> selected = fileList.getSelectedValuesList();
-        batchButton.setEnabled(!batchBusy && !selected.isEmpty() && selected.stream().noneMatch(Entry::pending));
+        batchButton.setEnabled(!batchBusy && !selected.isEmpty() && selected.stream().noneMatch(entry -> entry.pending()));
         batchButton.setToolTipText(selected.size() + " ausgewählt · Prüfbericht (HTML) und Vorschau (PDF)");
     }
 

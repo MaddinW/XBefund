@@ -87,7 +87,7 @@ final class XmlLineIndex {
         @Override
         public void startElement(String uri, String localName, String qName, Attributes atts) {
             String name = localName == null || localName.isEmpty() ? qName.replaceFirst("^.*:", "") : localName;
-            int n = counters.peek().merge(name, 1, Integer::sum);
+            int n = counters.peek().merge(name, 1, (previous, increment) -> previous + increment);
             String path = paths.peek() + "/" + name + "[" + n + "]";
             lines.put(path, locator == null ? 1 : locator.getLineNumber());
             paths.push(path);

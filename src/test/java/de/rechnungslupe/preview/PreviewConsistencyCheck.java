@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -63,7 +62,7 @@ public final class PreviewConsistencyCheck {
                 if (!sameValue(x, y)) {
                     same = false;
                     String bt = k.replaceFirst("^.*?(BT-\\d+)$", "$1");
-                    differingBts.merge(bt, 1, Integer::sum);
+                    differingBts.merge(bt, 1, (previous, increment) -> previous + increment);
                     examples.putIfAbsent(bt, u.getFileName().toString().replace("_ubl.xml", "")
                             + "  UBL=[" + shorten(x) + "]  CII=[" + shorten(y) + "]");
                 }
