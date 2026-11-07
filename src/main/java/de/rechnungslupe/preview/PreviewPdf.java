@@ -84,28 +84,21 @@ public final class PreviewPdf {
         return f.newTransformer();
     }
 
-    /**
-     * Schrift: Arial aus dem Windows-Schriftenordner (enthält Umlaute, € und viele Schriftsysteme),
-     * sonst die in jedem PDF-Betrachter vorhandene Helvetica. FOP sucht von sich aus nicht nach
-     * Systemschriften (das ist langsam) und legt keinen Schriften-Cache im Benutzerordner an
-     * (use-cache=false); ein leeres fonts-Element schaltet die automatische Suche ab.
-     */
+    /** Feste, OFL-lizenzierte Noto-Sans-Dateien aus dem JAR; keine Systemfonts oder Font-Caches. */
     static String fopConfig() {
-        // Einzelabfrage: System.getenv(name) ignoriert unter Windows die Groß-/Kleinschreibung, die Map nicht
-        String windir = System.getenv("WINDIR");
-        if (windir == null) {
-            windir = System.getenv("SystemRoot");
-        }
-        Path fonts = Path.of(windir == null ? "C:\\Windows" : windir, "Fonts");
-        Path regular = fonts.resolve("arial.ttf");
-        Path bold = fonts.resolve("arialbd.ttf");
-        StringBuilder sb = new StringBuilder("<fop version=\"1.0\"><use-cache>false</use-cache>")
-                .append("<renderers><renderer mime=\"application/pdf\"><fonts>");
-        if (Files.isRegularFile(regular) && Files.isRegularFile(bold)) {
-            sb.append("<font embed-url=\"").append(regular.toUri()).append("\"><font-triplet name=\"Arial\" style=\"normal\" weight=\"normal\"/></font>")
-                    .append("<font embed-url=\"").append(bold.toUri()).append("\"><font-triplet name=\"Arial\" style=\"normal\" weight=\"bold\"/></font>");
-        }
-        return sb.append("</fonts></renderer></renderers></fop>").toString();
+        return "<fop version=\"1.0\"><use-cache>false</use-cache>"
+                + "<renderers><renderer mime=\"application/pdf\"><fonts>"
+                + fontConfig("NotoSans-Regular.ttf", "normal")
+                + fontConfig("NotoSans-Bold.ttf", "bold")
+                + "</fonts></renderer></renderers></fop>";
+    }
+
+    private static String fontConfig(String filename, String weight) {
+        var resource = java.util.Objects.requireNonNull(PreviewPdf.class.getResource("/fonts/" + filename),
+                "Mitgelieferte PDF-Schrift fehlt: " + filename);
+        String url = resource.toExternalForm().replace("&", "&amp;").replace("\"", "&quot;");
+        return "<font embed-url=\"" + url + "\" embedding-mode=\"subset\">"
+                + "<font-triplet name=\"Noto Sans\" style=\"normal\" weight=\"" + weight + "\"/></font>";
     }
 
     // ------------------------------------------------------------------ XSL-FO
@@ -113,7 +106,7 @@ public final class PreviewPdf {
     static String buildFo(InvoiceView view, String fileName, String appInfo) {
         StringBuilder sb = new StringBuilder(32768);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-                .append("<fo:root xmlns:fo=\"http://www.w3.org/1999/XSL/Format\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"9pt\" color=\"")
+                .append("<fo:root xmlns:fo=\"http://www.w3.org/1999/XSL/Format\" font-family=\"Noto Sans\" font-size=\"9pt\" color=\"")
                 .append(INK).append("\">")
                 .append("<fo:layout-master-set><fo:simple-page-master master-name=\"A4\" page-width=\"210mm\" page-height=\"297mm\" ")
                 .append("margin-top=\"10mm\" margin-bottom=\"8mm\" margin-left=\"15mm\" margin-right=\"15mm\">")

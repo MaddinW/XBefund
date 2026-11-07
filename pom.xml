@@ -6,7 +6,7 @@
 
   <groupId>de.rechnungslupe</groupId>
   <artifactId>rechnungslupe</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.1</version>
   <packaging>jar</packaging>
   <name>Rechnungslupe</name>
 
@@ -36,6 +36,7 @@
   </dependencies>
 
   <build>
+    <finalName>rechnungslupe</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

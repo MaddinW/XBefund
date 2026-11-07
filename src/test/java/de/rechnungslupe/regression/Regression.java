@@ -61,6 +61,18 @@ public final class Regression {
         out.printf("Prüfe %d Dateien mit %s …%n", files.size(), versions.summary());
 
         Map<String, String> current = run(paths, files);
+        String resultsPath = System.getProperty("regression.results");
+        if (resultsPath != null) {
+            List<String> rows = new ArrayList<>();
+            rows.add("# " + versions.summary());
+            current.forEach((k, v) -> rows.add(k + "\t" + v));
+            Path output = Paths.get(resultsPath).toAbsolutePath();
+            Files.createDirectories(output.getParent());
+            Files.write(output, rows, StandardCharsets.UTF_8);
+        }
+        out.printf("Dateiausnahmen: %d; fatale Anwendungsbefunde: %d%n",
+                current.values().stream().filter(v -> v.startsWith("FEHLER\t")).count(),
+                current.values().stream().filter(v -> v.contains("R:F:")).count());
 
         if (update) {
             List<String> lines = new ArrayList<>();

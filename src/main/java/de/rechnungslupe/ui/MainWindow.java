@@ -14,6 +14,7 @@ import de.rechnungslupe.preview.InvoiceView;
 import de.rechnungslupe.preview.PreviewHtml;
 import de.rechnungslupe.preview.PreviewPdf;
 import de.rechnungslupe.report.HtmlReport;
+import de.rechnungslupe.report.BatchExport;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -125,6 +126,9 @@ public final class MainWindow extends JFrame {
     private final JButton exportButton = new JButton("Bericht (HTML) speichern…");
     private final JButton saveXmlButton = new JButton("XML speichern…");
     private final JButton pdfButton = new JButton("Vorschau als PDF…");
+    private final JButton selectAllButton = new JButton("Alle geprüften auswählen");
+    private final JButton batchButton = new JButton("Sammelausgabe…");
+    private boolean batchBusy;
 
     private final JTabbedPane tabs = new JTabbedPane();
     private final JEditorPane previewPane = new JEditorPane();
@@ -178,6 +182,8 @@ public final class MainWindow extends JFrame {
         file.setMnemonic(KeyEvent.VK_D);
         file.add(item("Rechnungen öffnen…", KeyStroke.getKeyStroke(KeyEvent.VK_O, ctrl), this::chooseFiles));
         file.add(item("Liste leeren", null, this::clearList));
+        JMenuItem selectAll = item("Alle geprüften auswählen", null, this::selectAllChecked);
+        file.add(selectAll);
         file.addSeparator();
         JMenuItem export = item("Bericht (HTML) speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_S, ctrl), this::exportReport);
         JMenuItem xml = item("XML speichern…", null, this::saveXml);
@@ -185,6 +191,12 @@ public final class MainWindow extends JFrame {
         file.add(export);
         file.add(pdf);
         file.add(xml);
+        JMenuItem batch = item("Sammelausgabe…", null, this::exportSelected);
+        file.add(batch);
+        selectAllButton.addPropertyChangeListener("enabled", e -> selectAll.setEnabled(selectAllButton.isEnabled()));
+        batchButton.addPropertyChangeListener("enabled", e -> batch.setEnabled(batchButton.isEnabled()));
+        selectAll.setEnabled(selectAllButton.isEnabled());
+        batch.setEnabled(batchButton.isEnabled());
         file.addSeparator();
         file.add(item("Beenden", null, () -> dispatchEvent(new java.awt.event.WindowEvent(this,
                 java.awt.event.WindowEvent.WINDOW_CLOSING))));
@@ -251,28 +263,43 @@ public final class MainWindow extends JFrame {
         bar.add(exportButton);
         bar.add(pdfButton);
         bar.add(saveXmlButton);
+        bar.addSeparator();
+        selectAllButton.addActionListener(e -> selectAllChecked());
+        batchButton.addActionListener(e -> exportSelected());
+        selectAllButton.setEnabled(false);
+        batchButton.setEnabled(false);
+        bar.add(selectAllButton);
+        bar.add(batchButton);
         return bar;
     }
 
     private JComponent buildCenter() {
-        fileList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        fileList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        fileList.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_A,
+                Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()), "selectChecked");
+        fileList.getActionMap().put("selectChecked", new AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) { selectAllChecked(); }
+        });
         fileList.setCellRenderer(new FileCellRenderer());
         fileList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                show(fileList.getSelectedValue());
+                show(currentEntry());
+                updateBatchActions();
             }
         });
         fileList.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_DELETE && fileList.getSelectedIndex() >= 0) {
-                    int i = fileList.getSelectedIndex();
-                    entries.remove(i);
+                    int[] selected = fileList.getSelectedIndices();
+                    int i = selected[0];
+                    for (int n = selected.length - 1; n >= 0; n--) entries.remove(selected[n]);
                     if (entries.isEmpty()) {
                         showEmpty();
                     } else {
                         fileList.setSelectedIndex(Math.min(i, entries.size() - 1));
                     }
+                    updateBatchActions();
                 }
             }
         });
@@ -484,6 +511,7 @@ public final class MainWindow extends JFrame {
             statusLabel.setText("Prüfe " + f.getName() + " …");
             worker.submit(() -> run(entry));
         }
+        updateBatchActions();
     }
 
     private void run(Entry entry) {
@@ -509,11 +537,12 @@ public final class MainWindow extends JFrame {
         }
         SwingUtilities.invokeLater(() -> {
             fileList.repaint();
+            updateBatchActions();
             statusLabel.setText(entry.error != null ? "Fehler bei " + entry.file.getFileName()
                     : "Fertig: " + entry.file.getFileName());
-            if (fileList.getSelectedValue() == entry) {
+            if (currentEntry() == entry) {
                 show(entry);
-            } else if (fileList.getSelectedValue() == null) {
+            } else if (currentEntry() == null) {
                 fileList.setSelectedValue(entry, true);
             }
         });
@@ -566,6 +595,7 @@ public final class MainWindow extends JFrame {
         exportButton.setEnabled(false);
         saveXmlButton.setEnabled(false);
         pdfButton.setEnabled(false);
+        updateBatchActions();
         statusLabel.setText("Bereit · " + versions.summary());
     }
 
@@ -731,7 +761,7 @@ public final class MainWindow extends JFrame {
         detailArea.setText(sb.toString());
         detailArea.setCaretPosition(0);
 
-        Entry entry = fileList.getSelectedValue();
+        Entry entry = currentEntry();
         if (entry != null) {
             OptionalInt line = entry.index.lineFor(f.location());
             if (line.isPresent()) {
@@ -762,8 +792,85 @@ public final class MainWindow extends JFrame {
 
     // ---------------------------------------------------------- Aktionen
 
+    private Entry currentEntry() {
+        return InvoiceSelection.current(fileList);
+    }
+
+    private void selectAllChecked() {
+        InvoiceSelection.selectChecked(fileList, entry -> !entry.pending());
+    }
+
+    private void updateBatchActions() {
+        selectAllButton.setEnabled(java.util.Collections.list(entries.elements()).stream().anyMatch(e -> !e.pending()));
+        List<Entry> selected = fileList.getSelectedValuesList();
+        batchButton.setEnabled(!batchBusy && !selected.isEmpty() && selected.stream().noneMatch(Entry::pending));
+        batchButton.setToolTipText(selected.size() + " ausgewählt · Prüfbericht (HTML) und Vorschau (PDF)");
+    }
+
+    private Path chooseOutputDirectory() {
+        File initial = lastDir.isDirectory() ? lastDir : new File(System.getProperty("user.home"));
+        JFileChooser chooser = new JFileChooser(initial.getParentFile() == null ? initial : initial.getParentFile());
+        chooser.setDialogTitle("Zielordner für die Sammelausgabe");
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.setApproveButtonText("Auswählen");
+        chooser.setSelectedFile(initial);
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return null;
+        File directory = chooser.getSelectedFile();
+        lastDir = directory;
+        return directory.toPath();
+    }
+
+    private void exportSelected() {
+        if (!batchButton.isEnabled()) return;
+        List<BatchExport.Item> selected = fileList.getSelectedValuesList().stream()
+                .map(e -> new BatchExport.Item(e.file, e.result, e.preview, e.error, e.previewError)).toList();
+        BatchExportRequest.choose(selected, this::chooseOutputDirectory).ifPresent(request -> {
+            batchBusy = true;
+            updateBatchActions();
+            statusLabel.setText("Sammelausgabe wird erzeugt …");
+            new SwingWorker<BatchExport.Summary, String>() {
+                @Override
+                protected BatchExport.Summary doInBackground() throws Exception {
+                    return BatchExport.write(request.items(), request.directory(), versions, text -> publish(text));
+                }
+
+                @Override
+                protected void process(List<String> messages) {
+                    statusLabel.setText(messages.get(messages.size() - 1));
+                }
+
+                @Override
+                protected void done() {
+                    batchBusy = false;
+                    updateBatchActions();
+                    try {
+                        BatchExport.Summary summary = get();
+                        showBatchSummary(summary, request.directory());
+                    } catch (Exception e) {
+                        Throwable cause = e.getCause() == null ? e : e.getCause();
+                        showBatchSummary(new BatchExport.Summary(request.items().size(), 0,
+                                request.items().stream().map(item -> new BatchExport.Failure(item.file().getFileName().toString(),
+                                        "Zielordner konnte nicht verarbeitet werden: " + cause.getMessage())).toList(), List.of()), request.directory());
+                    }
+                }
+            }.execute();
+        });
+    }
+
+    private void showBatchSummary(BatchExport.Summary summary, Path directory) {
+        statusLabel.setText("Sammelausgabe: " + summary.successful() + " erfolgreich, " + summary.failed() + " fehlgeschlagen / unvollständig");
+        JTextArea text = new JTextArea(summary.message() + "\n\nZielordner: " + directory, 14, 65);
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setCaretPosition(0);
+        JOptionPane.showMessageDialog(this, new JScrollPane(text), "Sammelausgabe",
+                summary.failed() == 0 ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+    }
+
     private void exportReport() {
-        Entry entry = fileList.getSelectedValue();
+        Entry entry = currentEntry();
         if (entry == null || entry.result == null) {
             return;
         }
@@ -785,7 +892,7 @@ public final class MainWindow extends JFrame {
     }
 
     private void exportPdf() {
-        Entry entry = fileList.getSelectedValue();
+        Entry entry = currentEntry();
         if (entry == null || entry.preview == null) {
             return;
         }
@@ -808,7 +915,7 @@ public final class MainWindow extends JFrame {
 
             @Override
             protected void done() {
-                Entry current = fileList.getSelectedValue();
+                Entry current = currentEntry();
                 pdfButton.setEnabled(current != null && current.preview != null);
                 try {
                     get();
@@ -827,7 +934,7 @@ public final class MainWindow extends JFrame {
     }
 
     private void saveXml() {
-        Entry entry = fileList.getSelectedValue();
+        Entry entry = currentEntry();
         if (entry == null || entry.xmlRaw == null) {
             return;
         }

@@ -18,8 +18,8 @@ fehlen, stehen rot oben und an der Stelle; wichtige Angaben ohne Wert (z. B. Ver
 „nicht angegeben“. Über „Vorschau als PDF…“ (Strg+P) wird sie als A4-PDF gespeichert. Die PDF ist eine
 Datenvorschau aus dem XML, kein Original-Rechnungsdokument. Ohne Oberfläche:
 `Rechnungslupe.exe --pdf rechnung.xml vorschau.pdf` (die Runtime-`java.exe` mit `de.rechnungslupe.Main --pdf …`).
-Unterstützt werden UBL (Invoice, CreditNote) und CII; die Schrift ist Arial aus dem Windows-Schriftenordner,
-sonst Helvetica.
+Unterstützt werden UBL (Invoice, CreditNote) und CII. Die PDF-Vorschau bettet die mitgelieferte
+Noto Sans 2.015 (Regular/Bold, SIL OFL 1.1) ein und benötigt keine lokal installierten Schriften.
 
 **Eingebettete Anhänge:** Enthält die Rechnung Dateien im XML (BT-125, UBL `EmbeddedDocumentBinaryObject`,
 CII `AttachmentBinaryObject`), erscheint der Reiter „Anhänge“ (Strg+3) mit der Anzahl. PDFs und Bilder (PNG, JPEG, GIF)
@@ -28,6 +28,27 @@ PDF und Bilder an das Betriebssystem weiter, andere Dateitypen werden nie ausgef
 werden vor dem Speichern von Pfadanteilen und Sonderzeichen bereinigt.
 
 ## Einrichten (neuer Rechner)
+
+### Sammelausgabe geprüfter Rechnungen
+
+In der Dateiliste lassen sich mehrere Rechnungen mit Umschalt bzw. Strg (Windows)
+oder ⌘ (macOS) auswählen. „Alle geprüften auswählen“ in Werkzeugleiste und Datei-Menü
+markiert alle abgeschlossenen Prüfungen, einschließlich ungültiger bzw. fehlgeschlagener
+Prüfungen; noch laufende Prüfungen bleiben ausgenommen. Strg+A/⌘A gilt dafür nur,
+wenn die Dateiliste den Fokus hat. Die Einzelansicht folgt dem fokussierten ausgewählten Eintrag.
+
+„Sammelausgabe…“ fragt genau einmal nach einem Zielordner und erzeugt pro Rechnung
+`<Quelldateiname>_Pruefbericht.html` und `<Quelldateiname>_Vorschau.pdf`. Die bisherigen
+Einzel-Ausgaben bleiben verfügbar. Namen werden plattformneutral bereinigt und bei
+Konflikten mit `_2`, `_3` usw. ergänzt; bestehende Dateien werden nicht überschrieben.
+Die Verarbeitung läuft im Hintergrund. Fehlt eine Vorschau oder tritt ein Ausgabefehler
+auf, wird mit den übrigen Rechnungen fortgefahren. Bereits erzeugte Dateien bleiben
+erhalten. Die Zusammenfassung nennt ausgewählte, vollständige und unvollständige/
+fehlgeschlagene Rechnungen mit Fehlerursachen. Ein Abbruch der Ordnerauswahl erzeugt nichts.
+
+Implementierung und Prüfungen: [Sammelausgabe](docs/batch-export.md).
+
+### Werkzeuge und Testdaten
 
 Nicht im Repository sind die portablen Werkzeuge (`tools\`) und die Beispielrechnungen (`samples\`).
 Prüfregeln (`config\xrechnung\`) und KoSIT-Validator (`libs\`) sind enthalten, damit ohne Netz gebaut werden kann.
@@ -46,6 +67,51 @@ Prüfregeln (`config\xrechnung\`) und KoSIT-Validator (`libs\`) sind enthalten, 
 | Starten (Entwicklung) | `Rechnungslupe.cmd [datei ...]` |
 | Konsole | `Rechnungslupe.cmd --cli datei.pdf` |
 | Auslieferung bauen | `powershell -ExecutionPolicy Bypass -File packaging\package.ps1` |
+
+## Lokaler macOS-Prototyp (Apple Silicon)
+
+`bash packaging/package-macos.sh` baut mit Tests eine lokale
+`dist/macos/Rechnungslupe.app`. Standardmäßig werden das macOS-ARM64-JDK unter
+`tools/jdk-mac/Contents/Home` und Maven unter `tools/maven-mac/bin/mvn` verwendet;
+alternativ `JAVA_HOME` und `MVN` setzen. Der Maven-Cache liegt unter `tools/m2`.
+Ein bestehendes App-Bundle muss vor einem erneuten Build verschoben werden.
+Die POM ist die einzige Versionsquelle: aktuell `1.0.1` für Anwendung und beide
+Bundle-Versionsfelder. Beide Paketierungsskripte lesen diese Version. Maven erzeugt
+den versionsneutralen Dateinamen `target/rechnungslupe.jar`. Für macOS muss die
+Version aus drei Zahlen mit einer ersten Zahl größer null bestehen. Für einen
+separaten Build-Ausgabeordner kann `MAC_DEST` gesetzt werden.
+
+Die App enthält ihre ARM64-Runtime einschließlich `bin/java` für den KoSIT-Kindprozess.
+KoSIT und Prüfregeln liegen unter `Contents/app/libs` und `Contents/app/config`;
+der Launcher setzt `rechnungslupe.home=$APPDIR` auf `Contents/app`, unabhängig vom
+Arbeitsverzeichnis. Start im Finder per Doppelklick oder mit
+`open dist/macos/Rechnungslupe.app`. Rechnungen zunächst über „Rechnungen öffnen…“ laden.
+
+Das Skript erstellt nur ein App-Image, keinen Installer und kein DMG. Es fordert keine
+Developer-ID-Signierung oder Notarisierung an; die von JDK/macOS verwendeten technischen
+Ad-hoc-Signaturen sind keine veröffentlichungsfähige Signierung. Der Prototyp übernimmt
+die mitgelieferten PDF-Schriften; Firmenzertifikate und Finder-Dateizuordnungen sind
+noch nicht für macOS angepasst. Die Windows-Paketierung bleibt separat.
+
+Lokaler Smoke-Test am 07.11.2026 (macOS ARM64, Temurin 21.0.13, Maven 3.9.11):
+Maven-Build mit 30 erfolgreichen Tests; Start des Bundles über den Finder;
+`mini-ubl.xml` und `mini-cii.xml` aus `src/test/resources/preview` geprüft und als
+Rechnungsvorschau angezeigt. Beide Mini-Rechnungen haben fachliche Validierungsfehler,
+aber keine technischen Ausführungsfehler. KoSIT startete als Kindprozess mit
+`Contents/runtime/Contents/Home/bin/java`, Validator und Szenarien aus `Contents/app`
+und einem Listener ausschließlich auf `127.0.0.1`. Beide Vorschauen wurden über die
+App-Oberfläche als PDF nach `target/macos-bundle-ubl.pdf` und `target/macos-bundle-cii.pdf`
+exportiert und anschließend mit PDFBox und der Bundle-Runtime gerendert.
+ZUGFeRD-PDF-Eingaben mit eingebettetem XML und die vollständige externe Regression
+sind damit noch nicht abgedeckt.
+
+Die anschließende Absicherung von Version 1.0.1, vollständige Regression und
+Verteilungsvoraussetzungen sind in [macOS-Verteilung](docs/macos-distribution.md) dokumentiert.
+Die Regression läuft nach dem Build mit `bash packaging/regression-macos.sh` gegen
+die unveränderte `regression/baseline.tsv`. Einzelergebnisse stehen unter
+`target/macos-regression-results.tsv`, das Protokoll unter `target/macos-regression.log`.
+Die Testdaten müssen zuvor auf die in `packaging/samples.ps1` festgelegten Commits
+geladen werden; die macOS-Befehle stehen in der Verteilungsdokumentation.
 
 ## Aktualisieren (XRechnung-Regeln, KoSIT, Mustang)
 

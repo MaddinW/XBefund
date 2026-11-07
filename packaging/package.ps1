@@ -8,7 +8,7 @@ $jdk = Join-Path $root 'tools\jdk'
 $mvn = Join-Path $root 'tools\maven\bin\mvn.cmd'
 $env:JAVA_HOME = $jdk
 
-$build = Join-Path $root 'build'
+$build = Join-Path $root 'build\windows'
 $runtime = Join-Path $build 'runtime'
 $input = Join-Path $build 'input'
 $dist = Join-Path $root 'dist'
@@ -20,9 +20,10 @@ $modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,ja
 Write-Host '1/5 Maven-Build'
 & $mvn -q -B -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw 'Maven-Build fehlgeschlagen' }
-$mainJar = Get-ChildItem (Join-Path $root 'target') -Filter 'rechnungslupe-*.jar' | Where-Object { $_.Name -notmatch 'sources|javadoc' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$mainJar = Get-Item (Join-Path $root 'target\rechnungslupe.jar')
+$version = ([xml](Get-Content (Join-Path $root 'pom.xml') -Raw)).project.version
 
-foreach ($d in $build, $dist) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+foreach ($d in $build, $app) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 New-Item -ItemType Directory -Force $build, $input, $dist | Out-Null
 
 Write-Host '2/5 Runtime mit jlink'
@@ -36,12 +37,14 @@ Copy-Item (Join-Path $root 'target\lib\*.jar') $input
 Write-Host '4/5 jpackage'
 & "$jdk\bin\jpackage.exe" --type app-image --name Rechnungslupe --dest $dist `
     --input $input --main-jar rechnungslupe.jar --main-class de.rechnungslupe.Main `
-    --runtime-image $runtime --app-version 0.1.0 --vendor 'Rechnungslupe' `
+    --runtime-image $runtime --app-version $version --vendor 'Rechnungslupe' `
     --java-options '-Drechnungslupe.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage fehlgeschlagen' }
 
 Write-Host '5/5 Prüfkonfiguration und KoSIT-Validator hinzufügen'
 $appDir = Join-Path $app 'app'
+New-Item -ItemType Directory -Force (Join-Path $appDir 'licenses') | Out-Null
+Copy-Item (Join-Path $root 'src\main\resources\fonts\OFL.txt') (Join-Path $appDir 'licenses\NotoSans-OFL.txt')
 New-Item -ItemType Directory -Force (Join-Path $appDir 'libs'), (Join-Path $appDir 'config') | Out-Null
 Copy-Item (Join-Path $root 'libs\kosit-validator-standalone.jar') (Join-Path $appDir 'libs')
 Copy-Item (Join-Path $root 'config\xrechnung') (Join-Path $appDir 'config') -Recurse
