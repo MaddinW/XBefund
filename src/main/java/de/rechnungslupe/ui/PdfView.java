@@ -28,6 +28,8 @@ final class PdfView extends JComponent implements Scrollable {
     private static final double SCREEN_SCALE = 96.0 / 72.0;
     private static final int GAP = 12;
     private static final int CACHED_PAGES = 6;
+    /** Obergrenze je Seite (Bildpunkte), schützt vor Anhängen mit riesigen Seitenmaßen. */
+    private static final double MAX_PAGE_PIXELS = 40_000_000;
 
     private final PDDocument document;
     private final PDFRenderer renderer;
@@ -104,13 +106,13 @@ final class PdfView extends JComponent implements Scrollable {
 
     @Override
     public Dimension getPreferredSize() {
-        int widest = 0;
-        int height = GAP;
+        long widest = 0;
+        long height = GAP;
         for (int i = 0; i < pageWidth.length; i++) {
-            widest = Math.max(widest, (int) Math.ceil(pageWidth[i] * scale));
-            height += (int) Math.ceil(pageHeight[i] * scale) + GAP;
+            widest = Math.max(widest, (long) Math.ceil(pageWidth[i] * scale));
+            height += (long) Math.ceil(pageHeight[i] * scale) + GAP;
         }
-        return new Dimension(widest + 2 * GAP, height);
+        return new Dimension((int) Math.min(Integer.MAX_VALUE / 2, widest + 2 * GAP), (int) Math.min(Integer.MAX_VALUE / 2, height));
     }
 
     @Override
@@ -158,11 +160,14 @@ final class PdfView extends JComponent implements Scrollable {
             return;
         }
         double requestedScale = scale;
+        boolean tooLarge = pageWidth[index] * requestedScale * pageHeight[index] * requestedScale > MAX_PAGE_PIXELS;
         worker.submit(() -> {
             BufferedImage image = null;
             try {
-                image = renderer.renderImage(index, (float) requestedScale, ImageType.RGB);
-            } catch (IOException | RuntimeException e) {
+                if (!tooLarge) {
+                    image = renderer.renderImage(index, (float) requestedScale, ImageType.RGB);
+                }
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
                 // die Seite bleibt als Platzhalter stehen
             }
             BufferedImage result = image;

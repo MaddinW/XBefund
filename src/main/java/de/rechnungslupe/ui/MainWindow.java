@@ -743,7 +743,9 @@ public final class MainWindow extends JFrame {
             }
         });
         sorter.setRowFilter(RowFilter.andFilter(filters));
-        sorter.setSortKeys(List.of(new RowSorter.SortKey(FindingsTableModel.COL_SEVERITY, SortOrder.DESCENDING)));
+        if (sorter.getSortKeys().isEmpty()) {
+            sorter.setSortKeys(List.of(new RowSorter.SortKey(FindingsTableModel.COL_SEVERITY, SortOrder.DESCENDING)));
+        }
     }
 
     private void onFindingSelected() {

@@ -75,7 +75,7 @@ Prüfregeln (`config\xrechnung\`) und KoSIT-Validator (`libs\`) sind enthalten, 
 `tools/jdk-mac/Contents/Home` und Maven unter `tools/maven-mac/bin/mvn` verwendet;
 alternativ `JAVA_HOME` und `MVN` setzen. Der Maven-Cache liegt unter `tools/m2`.
 Ein bestehendes App-Bundle muss vor einem erneuten Build verschoben werden.
-Die POM ist die einzige Versionsquelle: aktuell `1.0.1` für Anwendung und beide
+Die POM ist die einzige Versionsquelle: aktuell `1.0.3` für Anwendung und beide
 Bundle-Versionsfelder. Beide Paketierungsskripte lesen diese Version. Maven erzeugt
 den versionsneutralen Dateinamen `target/rechnungslupe.jar`. Für macOS muss die
 Version aus drei Zahlen mit einer ersten Zahl größer null bestehen. Für einen

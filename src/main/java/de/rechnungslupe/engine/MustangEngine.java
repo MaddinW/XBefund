@@ -41,6 +41,10 @@ public final class MustangEngine {
         if (message == null) {
             return "";
         }
+        if (message.startsWith("Cannot invoke") || message.startsWith("Cannot read")) {
+            return "Mustang konnte das Dokument nicht auswerten (interner Fehler, oft bei ungewöhnlicher Kodierung oder fehlendem Profil): "
+                    + message;
+        }
         return message
                 .replaceFirst("^\\s*\\[[^\\]]+\\]-?\\s*", "")
                 .replaceFirst("\\s*\\[ID [^\\]]*\\]\\s*from\\s+\\S+?\\)?\\s*$", "")

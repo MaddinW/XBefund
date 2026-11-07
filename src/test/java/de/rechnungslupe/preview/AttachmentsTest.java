@@ -125,4 +125,30 @@ class AttachmentsTest {
         assertEquals("evil__.pdf", a.safeFilename());
         assertEquals("Anhang", new Attachment("", "", "..", "", new byte[]{1}, null).safeFilename());
     }
+
+    @Test
+    void declaredImageTypeWithForeignContentIsNeitherImageNorOpenable() {
+        byte[] exe = {'M', 'Z', (byte) 0x90, 0, 3};
+        Attachment a = new Attachment("1", "", "payload.exe", "image/png", exe, null);
+        assertFalse(a.isImage());
+        assertFalse(a.isPdf());
+        assertNull(a.detectedExtension());
+    }
+
+    @Test
+    void openFilenameFollowsDetectedContent() {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0};
+        Attachment image = new Attachment("1", "", "scan.exe", "image/png", png, null);
+        assertTrue(image.isImage());
+        assertEquals("scan.png", image.openFilename());
+        Attachment pdf = new Attachment("2", "", "x.bat", "application/pdf", "%PDF-1.4".getBytes(), null);
+        assertEquals("x.pdf", pdf.openFilename());
+    }
+
+    @Test
+    void reservedWindowsNamesAndTrailingDotsAreDefused() {
+        assertEquals("_CON", new Attachment("1", "", "CON", "", new byte[]{1}, null).safeFilename());
+        assertEquals("_nul.txt", new Attachment("1", "", "nul.txt", "", new byte[]{1}, null).safeFilename());
+        assertEquals("datei", new Attachment("1", "", "datei. .", "", new byte[]{1}, null).safeFilename());
+    }
 }

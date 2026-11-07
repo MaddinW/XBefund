@@ -26,24 +26,62 @@ public final class Attachments {
      */
     public record Attachment(String id, String description, String filename, String mimeType, byte[] data, String error) {
 
+        /** PDF nur, wenn der Inhalt tatsächlich mit %PDF- beginnt; der deklarierte Typ allein genügt nicht. */
         public boolean isPdf() {
-            return error == null && (mimeType.equalsIgnoreCase("application/pdf") || startsWith("%PDF-"));
+            return error == null && startsWith("%PDF-");
         }
 
+        /** Bild nur, wenn die Kopfbytes zu PNG, JPEG oder GIF passen; der deklarierte Typ allein genügt nicht. */
         public boolean isImage() {
-            String m = mimeType.toLowerCase(Locale.ROOT);
-            return error == null && (m.equals("image/png") || m.equals("image/jpeg") || m.equals("image/gif"));
+            return error == null && imageExtension() != null;
+        }
+
+        /** Dateiendung passend zum erkannten Inhalt ("pdf", "png", "jpg", "gif"), sonst null. */
+        public String detectedExtension() {
+            if (isPdf()) {
+                return "pdf";
+            }
+            return error == null ? imageExtension() : null;
+        }
+
+        private String imageExtension() {
+            if (startsWith(new int[]{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A})) {
+                return "png";
+            }
+            if (startsWith(new int[]{0xFF, 0xD8, 0xFF})) {
+                return "jpg";
+            }
+            if (startsWith("GIF87a") || startsWith("GIF89a")) {
+                return "gif";
+            }
+            return null;
         }
 
         /** Dateiname ohne Pfadanteile; der Name stammt aus der Rechnung und ist nicht vertrauenswürdig. */
         public String safeFilename() {
             String name = filename.isBlank() ? id : filename;
-            name = name.replace('\\', '/');
+            name = name.replace((char) 92, '/');
             name = name.substring(name.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}<>:\"|?*]", "_").strip();
+            name = name.replaceAll("[. ]+$", "");
+            if (name.matches("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) {
+                name = "_" + name;
+            }
+            if (name.length() > 120) {
+                name = name.substring(0, 120).replaceAll("[. ]+$", "");
+            }
             if (name.isEmpty() || name.equals(".") || name.equals("..")) {
                 name = "Anhang";
             }
             return name;
+        }
+
+        /** Name für das Öffnen durch das Betriebssystem: die Endung folgt immer dem erkannten Inhalt. */
+        public String openFilename() {
+            String name = safeFilename();
+            int dot = name.lastIndexOf('.');
+            String base = dot > 0 ? name.substring(0, dot) : name;
+            String ext = detectedExtension();
+            return ext == null ? name : base + "." + ext;
         }
 
         /** Beschriftung für die Auswahl: Dateiname, sonst Kennung. */
@@ -53,11 +91,16 @@ public final class Attachments {
         }
 
         private boolean startsWith(String magic) {
-            if (data.length < magic.length()) {
+            int[] codes = magic.chars().toArray();
+            return startsWith(codes);
+        }
+
+        private boolean startsWith(int[] magic) {
+            if (data.length < magic.length) {
                 return false;
             }
-            for (int i = 0; i < magic.length(); i++) {
-                if (data[i] != magic.charAt(i)) {
+            for (int i = 0; i < magic.length; i++) {
+                if ((data[i] & 0xff) != magic[i]) {
                     return false;
                 }
             }

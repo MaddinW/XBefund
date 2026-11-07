@@ -113,9 +113,31 @@ public final class InvoiceValidator {
         }
 
         boolean valid = mustangVerdict != Verdict.INVALID && kositVerdict != Verdict.INVALID;
-        String format = describeFormat(pdf, xml != null, syntax);
+        String format = !pdf && !hasXmlRoot(file) ? "kein lesbares XML" : describeFormat(pdf, xml != null, syntax);
         return new ValidationResult(file, format, profile, valid, mustangVerdict, kositVerdict,
                 List.copyOf(findings), extracted, kositReport, mustangReport);
+    }
+
+    /** Prüft nur, ob ein Wurzelelement gelesen werden kann (keine vollständige Wohlgeformtheitsprüfung). */
+    private static boolean hasXmlRoot(Path file) {
+        try (InputStream in = Files.newInputStream(file)) {
+            var factory = javax.xml.stream.XMLInputFactory.newInstance();
+            factory.setProperty(javax.xml.stream.XMLInputFactory.SUPPORT_DTD, false);
+            factory.setProperty(javax.xml.stream.XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+            var reader = factory.createXMLStreamReader(in);
+            try {
+                while (reader.hasNext()) {
+                    if (reader.next() == javax.xml.stream.XMLStreamConstants.START_ELEMENT) {
+                        return true;
+                    }
+                }
+                return false;
+            } finally {
+                reader.close();
+            }
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static String describeFormat(boolean pdf, boolean hasXml, String syntax) {

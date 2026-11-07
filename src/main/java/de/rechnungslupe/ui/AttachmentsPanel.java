@@ -269,15 +269,11 @@ final class AttachmentsPanel extends JPanel {
         }
         try {
             Path dir = Files.createTempDirectory("rechnungslupe-anhang");
-            String name = a.safeFilename();
-            String lower = name.toLowerCase(Locale.ROOT);
-            if (a.isPdf() && !lower.endsWith(".pdf")) {
-                name += ".pdf";
-            }
-            Path file = dir.resolve(name);
+            Path file = dir.resolve(a.openFilename());
+            // deleteOnExit löscht in umgekehrter Reihenfolge: erst die Datei, dann das Verzeichnis
+            dir.toFile().deleteOnExit();
             Files.write(file, a.data());
             file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
             Desktop.getDesktop().open(file.toFile());
         } catch (IOException | RuntimeException e) {
             errors.accept("Der Anhang konnte nicht geöffnet werden:\n" + e.getMessage());

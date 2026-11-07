@@ -194,6 +194,7 @@ public final class UpdateCheck {
     static final class HttpSource implements Source {
         private final HttpClient javaClient = newClient(null);
         private HttpClient windowsClient;
+        private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win");
         private final boolean windowsOnly = "windows".equalsIgnoreCase(System.getProperty("rechnungslupe.trust"));
         private final String userAgent;
 
@@ -247,7 +248,7 @@ public final class UpdateCheck {
                 try {
                     response = windowsOnly ? send(windowsClient(), request) : send(javaClient, request);
                 } catch (IOException e) {
-                    if (windowsOnly || !isTrustProblem(e)) {
+                    if (windowsOnly || !WINDOWS || !isTrustProblem(e)) {
                         throw e;
                     }
                     response = send(windowsClient(), request);

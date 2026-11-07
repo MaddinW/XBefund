@@ -127,7 +127,14 @@ public final class Main {
                 invalid++;
                 continue;
             }
-            ValidationResult r = validator.validate(file);
+            ValidationResult r;
+            try {
+                r = validator.validate(file);
+            } catch (java.io.IOException e) {
+                out.println("Fehler bei " + arg + ": " + e.getMessage());
+                invalid++;
+                continue;
+            }
             print(out, r);
             if (!r.valid()) {
                 invalid++;

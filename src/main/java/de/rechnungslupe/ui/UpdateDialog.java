@@ -182,6 +182,9 @@ final class UpdateDialog extends JDialog {
             Item i = model.items.get(row);
             statusLabel.setText(i.name() + ": " + i.note());
             statusLabel.setToolTipText(i.note());
+        } else {
+            statusLabel.setText(" ");
+            statusLabel.setToolTipText(null);
         }
     }
 
