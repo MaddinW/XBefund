@@ -154,4 +154,5 @@ mit einem Einzelaufruf geprüft.
 - `samples\` Beispielrechnungen von Mustang und KoSIT (nur zum Testen, per `packaging\samples.ps1`)
 - `regression\` Referenzergebnisse des Regressionstests
 - `packaging\` Skripte für Auslieferung, Update, Regressionstest, Beispiele
+- `docs\` [Benutzerhilfe](docs/benutzerhilfe.md) · interne Dokumentation: [System und Code](docs/system-und-code-dokumentation.md) · [Sammelausgabe](docs/batch-export.md) · [macOS-Verteilung](docs/macos-distribution.md)
 - `dist\` Ergebnis · `out\`, `build\`, `target\` erzeugte Dateien · `backup\` Sicherungen vor Updates
