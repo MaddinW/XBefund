@@ -111,6 +111,22 @@ Ein Hinweistext unter den Anzeigen ordnet das ein:
 - **ZUGFeRD/Factur-X (PDF):** Maßgeblich ist **Mustang**.
 - Steht dort, KoSIT habe die Datei trotz Fehlermeldungen als „akzeptabel“ bewertet, dann ist das so im KoSIT-Bericht festgelegt: Die Datei gilt nach KoSIT als annehmbar, obwohl einzelne Meldungen als Fehler eingestuft sind.
 
+### Eigene Prüfung: Leistungsdatum
+
+Zusätzlich zu den beiden Prüfern prüft Rechnungslupe selbst, ob die Rechnung ein **Leistungsdatum** enthält (§ 14 Abs. 4 Nr. 6 UStG). Die Europäische Norm EN 16931 und die XRechnung schreiben diese Angabe nicht vor, deshalb meldet KoSIT ihr Fehlen nicht. Die Meldungen erscheinen in der Befundtabelle mit Prüfer **Rechnungslupe**, Prüfbereich `ustg` und der Regel **`UStG-14-4-6`**.
+
+Als Angabe gelten das Lieferdatum (BT-72), der Rechnungszeitraum (BT-73/74) und die Leistungszeiträume der Positionen (BT-134/135).
+
+| Fall | Anzeige |
+|---|---|
+| Keine Angabe, Rechnung über 250 € brutto | **Fehler** |
+| Keine Angabe, aber Freitext-Hinweis „Leistungsdatum entspricht Rechnungsdatum“ | **Warnung** (zulässig, aber nicht maschinenlesbar) |
+| Keine Angabe, Kleinbetragsrechnung bis 250 € brutto (§ 33 UStDV) | **Hinweis** |
+| Keine Angabe, Vorausrechnung/Anzahlung (Typ 386) | **Hinweis** (es genügt der Zeitpunkt der Vereinnahmung) |
+| Leistungsdatum oder Zeitraumende liegt nach dem Rechnungsdatum | **Hinweis** (z. B. bei Vorausrechnungen zulässig) |
+
+**Wichtig:** Diese Meldungen ändern das Urteil **Gesamt: gültig/ungültig nicht**. Eine Rechnung kann „gültig“ sein und trotzdem einen Fehler der Regel `UStG-14-4-6` enthalten. „Gültig“ heißt hier: formal korrekt nach EN 16931/XRechnung bzw. ZUGFeRD. Die Prüfung läuft auch bei ZUGFeRD-Profilen, für die KoSIT „nicht anwendbar“ meldet.
+
 ### Schweregrade
 
 | Anzeige | Farbe | Bedeutung |
@@ -127,7 +143,7 @@ Die Zahlen oben („Fehler: … Warnungen: … Hinweise: …“) fassen alles zu
 | Spalte | Inhalt |
 |---|---|
 | **Schwere** | siehe oben |
-| **Prüfer** | Mustang oder KoSIT, mit Prüfbereich (z. B. „KoSIT · Schematron“, „KoSIT · XSD“); **Rechnungslupe** steht bei technischen Meldungen der Anwendung selbst |
+| **Prüfer** | Mustang oder KoSIT, mit Prüfbereich (z. B. „KoSIT · Schematron“, „KoSIT · XSD“); **Rechnungslupe** steht bei technischen Meldungen der Anwendung selbst und bei den eigenen Regeln (z. B. Leistungsdatum, Bereich `ustg`) |
 | **Regel** | Regelkennung, z. B. `BR-DE-15` oder `PEPPOL-EN16931-R001` (kann leer sein) |
 | **Meldung** | Beschreibung des Problems |
 

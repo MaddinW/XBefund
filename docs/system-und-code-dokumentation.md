@@ -185,6 +185,9 @@ sequenceDiagram
         V->>K: validate(xml, workDir/kosit)
         K-->>V: Outcome (Szenario passt?, akzeptiert?, Befunde, Bericht-Datei)
     end
+    opt XML vorhanden
+        V->>V: ServiceDateCheck.check(xml)  [§ 14 UStG, Leistungsdatum]
+    end
     V-->>W: ValidationResult
     W->>W: XML-Bytes lesen, Text dekodieren, ggf. einrücken, Zeilenindex bauen
     W->>P: Attachments.parse + InvoiceParser.parse
@@ -199,8 +202,9 @@ Schritte in [InvoiceValidator.validate](../src/main/java/de/rechnungslupe/engine
    - bei PDF: `INFO`-Befund, KoSIT-Urteil `NOT_APPLICABLE` (typisch für ZUGFeRD-Profile MINIMUM/BASIC WL/EXTENDED);
    - bei reinem XML: `ERROR`-Befund, KoSIT-Urteil `INVALID`.
    Ein Start- oder Aufruffehler von KoSIT ergibt einen `FATAL`-Befund (`RECHNUNGSLUPE`) und `INVALID`.
-4. **Gesamturteil:** `valid = (mustang != INVALID) && (kosit != INVALID)`. `NOT_APPLICABLE` zählt also nicht gegen die Rechnung.
-5. **Formatbeschreibung:** „PDF mit eingebettetem XML (<Syntax>)“, „PDF ohne Rechnungs-XML“, die von Mustang erkannte Syntax, „XML“ oder „kein lesbares XML“ (kein Wurzelelement lesbar).
+4. **Eigene Regeln:** [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) prüft das XML auf ein Leistungsdatum (siehe [6.7](#67-eigene-regeln-leistungsdatum)). Die Befunde haben die Quelle `RECHNUNGSLUPE` und den Bereich `ustg`.
+5. **Gesamturteil:** `valid = (mustang != INVALID) && (kosit != INVALID)`. `NOT_APPLICABLE` zählt also nicht gegen die Rechnung. Befunde der eigenen Regeln (`ServiceDateCheck`) gehen bewusst **nicht** in das Urteil ein.
+6. **Formatbeschreibung:** „PDF mit eingebettetem XML (<Syntax>)“, „PDF ohne Rechnungs-XML“, die von Mustang erkannte Syntax, „XML“ oder „kein lesbares XML“ (kein Wurzelelement lesbar).
 
 Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859‑1; BOM wird entfernt), rückt einzeilige XML-Dateien ein (`prettyIfNeeded`: weniger als 6 Zeilen → Einrückung per JDK-XSLT), baut den `XmlLineIndex` und füllt `Entry.preview`/`previewError` sowie `Entry.attachments`.
 
@@ -233,6 +237,7 @@ Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859�
 | [`InvoiceValidator`](../src/main/java/de/rechnungslupe/engine/InvoiceValidator.java) | Orchestrierung (siehe [4](#4-ablauf-einer-prüfung)). Besitzt je Instanz eine `MustangEngine` und eine `KositEngine`. Legt pro Prüfung ein Temp-Verzeichnis `rechnungslupe-*` an und löscht alle per Shutdown-Hook. PDF-Erkennung: Endung `.pdf` **oder** Magic `%PDF-`. |
 | [`MustangEngine`](../src/main/java/de/rechnungslupe/engine/MustangEngine.java) | Ruft `ZUGFeRDValidator.validate(pfad)` auf, übersetzt `ValidationResultItem` in `Finding` (`ESeverity`: notice→INFO, warning→WARNING, error→ERROR, fatal/exception→FATAL). `cleanMessage` entfernt das Regel-Präfix `[…]-` und den Anhang `[ID …] from …xslt)`; interne Mustang-Fehlermeldungen („Cannot invoke…“) werden erklärt. `cleanLocation` macht aus `/*:Name[namespace-uri()='…'][1]` ein lesbares `/Name[1]`. |
 | [`KositEngine`](../src/main/java/de/rechnungslupe/engine/KositEngine.java) | Prüft über den Dauerbetrieb-Dienst; fällt auf einen Einzelaufruf (`java -jar kosit… -s … -r … -o outDir datei`) zurück, wenn der Dienst nicht startet oder antwortet. Nach `MAX_DAEMON_FAILURES = 2` Fehlern wird der Dienst für die Sitzung nicht mehr versucht. `parse()` liest den KoSIT-Bericht (Namespace `http://www.xoev.de/de/validator/varl/1`): `scenarioMatched`, `assessment/accept` (= akzeptiert), je `validationStepResult/message` ein `Finding` (`val-xsd*` → Bereich „XSD“, `val-sch*` → „Schematron“); Meldungstext ohne `[Regel]`-Präfix, Fundstelle ohne `Q{namespace}`. KoSIT-Level `error`→ERROR, `warning`→WARNING, sonst INFO. |
+| [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) | Eigene Prüfung des Leistungsdatums (§ 14 Abs. 4 Nr. 6 UStG), siehe [6.7](#67-eigene-regeln-leistungsdatum). Statisch, ohne Zustand und ohne zusätzliche Abhängigkeit (JDK-DOM und -XPath). |
 | [`KositDaemon`](../src/main/java/de/rechnungslupe/engine/KositDaemon.java) | Hält den KoSIT-Validator als Kindprozess (siehe [6.2](#62-kosit-im-dauerbetrieb)). |
 
 ### 5.4 `preview` – Rechnungsvorschau
@@ -367,6 +372,25 @@ Detailliert in [batch-export.md](batch-export.md); hier die technischen Kernpunk
 - `safeFilename`: Pfadanteile entfernen (auch `\`), Steuerzeichen und `<>:"|?*` → `_`, Randpunkte/-leerzeichen entfernen, Gerätenamen schützen, auf 120 Zeichen kürzen, leer/`.`/`..` → `Anhang`.
 - `PdfView` rendert nur sichtbare Seiten, im Hintergrund, mit LRU-Cache (6 Seiten) und Obergrenze von 40 Mio. Bildpunkten je Seite.
 
+### 6.7 Eigene Regeln: Leistungsdatum
+
+EN 16931 und XRechnung verlangen das Leistungsdatum nicht (BT-72, BT-73/74 sind optional), § 14 Abs. 4 Nr. 6 UStG aber schon. [`ServiceDateCheck.check(Path)`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) schließt diese Lücke. Es liest das XML namensraumbewusst und ohne DTD (`disallow-doctype-decl`) mit dem JDK; ein nicht lesbares XML oder eine fremde Syntax ergibt keine Befunde (das meldet bereits KoSIT).
+
+- **Syntaxen:** CII (`CrossIndustryInvoice`) und UBL (`Invoice`, `CreditNote`). Die Fundstellen stehen als zwei `Paths`-Konstanten (`CII`, `UBL`) im Code.
+- **Als Angabe gelten:** BT-72 (CII `ApplicableHeaderTradeDelivery/ActualDeliverySupplyChainEvent/OccurrenceDateTime`, UBL `cac:Delivery/cbc:ActualDeliveryDate`), BT-73/74 am Kopf, BT-134/135 an mindestens einer Position. Datumsformate: `yyyyMMdd` (CII Format 102) und `yyyy-MM-dd`. BT-7/BT-8 (Steuerdatum) zählen **nicht**.
+- **Ergebnis, wenn nichts vorhanden ist** (Regel `UStG-14-4-6`, Bereich `ustg`), in dieser Reihenfolge:
+
+| Bedingung | Schwere |
+|---|---|
+| Typ 386 (Vorausrechnung) | `INFO` |
+| Bruttobetrag (BT-112) ≤ 250 EUR, Betrag wird als Absolutwert verglichen (§ 33 UStDV) | `INFO` |
+| Freitext in den Rechnungsnotizen (BT-22) passt auf „Leistung/Lieferung … entspricht/gleich/identisch/= … Rechnungsdatum“ | `WARNING` |
+| sonst | `ERROR` |
+
+- **Plausibilität:** Liegen Lieferdatum oder das Ende des Kopf-Zeitraums nach dem Rechnungsdatum, entsteht ein `INFO`-Befund.
+- **Urteil:** Die Befunde ändern `ValidationResult.valid` nicht (Entscheidung vom 20.11.2026): „gültig“ bleibt „formal nach EN 16931/XRechnung/ZUGFeRD“; die UStG-Ebene ist zusätzlich.
+- **Test:** `ServiceDateCheckTest` (Fälle für CII und UBL, Grenzfall 250,00/250,01 EUR, Vorausrechnung, Freitext, Zeitraum nur an der Position).
+
 ---
 
 ## 7. Oberfläche
@@ -448,6 +472,7 @@ Laufen mit `mvn package`/`mvn test`.
 | `InvoiceParserTest` | UBL/CII-Mapping, fehlende Pflichtangaben und Pflichtabschnitte, „nicht angegeben“ für USt-IdNr., Ablehnung fremder Dokumente, Datums-/Codeformatierung, HTML/FO enthalten BT-Nummern und sind wohlgeformt, PDF wird geschrieben, sehr lange Wörter werden getrennt (`src/test/resources/preview/mini-*.xml`) |
 | `AttachmentsTest` | UBL- und CII-Anhänge, falscher MIME-Code bei PDF-Inhalt, ungültiges Base64 (Meldung statt Ausnahme), kaputtes XML, Dateinamen können das Verzeichnis nicht verlassen, deklarierter Bildtyp mit fremdem Inhalt, Endung folgt erkanntem Inhalt, Windows-Gerätenamen |
 | `PreviewPdfFontTest` | tatsächliche Einbettung von Noto Sans Regular/Bold, Umlaute, €, Griechisch, Kyrillisch |
+| `ServiceDateCheckTest` | Leistungsdatum: BT-72, Zeitraum am Kopf und nur an der Position, Betragsgrenze 250 EUR, Vorausrechnung, Freitext-Hinweis, Datum nach Rechnungsdatum, UBL |
 | `HtmlReportTest` | der Bericht enthält die Prüfumgebung mit allen Versionen |
 | `XmlLineIndexTest` | Fundstelle → Zeile: Position und Präfixe, Rückfall auf Vorfahren, Attribute, kaputtes XML/leere Fundstelle |
 | `UpdateCheckTest` | Versionsvergleich (auch Datums-Tags), „alles aktuell“, neuere Versionen, lokal neuer als veröffentlicht, fehlender Release-Vermerk, Ausfall einer einzelnen Quelle, unlesbare Antworten – mit Attrappe als `Source` |
@@ -590,7 +615,11 @@ Neuer Abschnitt: `Spec.fields(...)` bzw. `Spec.table(...)` in der gewünschten R
 
 Über [`packaging\update.ps1`](#11-pflege-der-prüfregeln-und-bibliotheken) – nicht manuell Dateien austauschen. Neue KoSIT-Versionen können Kommandozeilenoptionen ändern; die in `KositDaemon.ensureRunning` und `KositEngine.validateOneShot` verwendeten Optionen und das Berichtsformat (`parse`) sind die Kopplungsstellen. Neue Mustang-Versionen können die API ändern; Kopplungsstellen sind `MustangEngine` (`ZUGFeRDValidator`, `ValidationContext`, `ValidationResultItem`, `ESeverity`) und `ZUGFeRDImporter` in `InvoiceValidator`/`InvoiceSource`.
 
-### 13.5 Neue Oberflächenfunktion
+### 13.5 Eine weitere eigene Regel ergänzen
+
+Vorbild ist [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java): eine statische Klasse im Paket `engine`, die ein XML liest und `List<Finding>` mit `Source.RECHNUNGSLUPE` liefert, jeweils mit eigener `ruleId` und einem `area`-Wert. Aufruf in `InvoiceValidator.validate` nach KoSIT ergänzen. Die Befunde gehen nur ins Urteil ein, wenn man `valid` ausdrücklich ändert. Test analog `ServiceDateCheckTest` mit kleinen XML-Texten und `@TempDir`.
+
+### 13.6 Neue Oberflächenfunktion
 
 Logik in ein eigenes, UI-freies Objekt auslagern (wie `BatchExport`, `Attachments`), in `MainWindow` nur Aktion, Zustand (`updateBatchActions`-Muster) und Anzeige ergänzen. Langlaufende Arbeit gehört in einen `SwingWorker` oder den Worker-Thread, nie auf den EDT.
 
@@ -615,6 +644,7 @@ Beim Durchsehen des Quelltextes aufgefallen; keine davon ist ein bekannter Funkt
 | 11 | `docs/macos-distribution.md` und `docs/batch-export.md` nennen noch Versionsstand 1.0.1 und Testzahlen (31 bzw. 50). | Historische Nachweise; aktuelle Version steht in der POM, Testzahlen mit `mvn package` prüfen. |
 | 12 | In der README steht der Abschnitt „Sammelausgabe geprüfter Rechnungen“ unter „Einrichten (neuer Rechner)“. | Inhaltlich gehört er zu „Benutzen“; kosmetisch. |
 | 13 | `Entry`-Felder werden vom Worker-Thread geschrieben und vom EDT gelesen, ohne `volatile`/Synchronisation. | Funktioniert, weil die Übergabe über `invokeLater` erfolgt; bei Umbauten (z. B. mehrere Worker) bewusst beibehalten oder absichern. |
+| 14 | `ServiceDateCheck` wertet nur Kopf-Notizen (BT-22) für den Freitext-Hinweis aus und erkennt die Formulierung per Muster. BT-7/BT-8 zählen nicht als Leistungsdatum. Befunde ändern das Gesamturteil nicht. Die Regel ist nur an eigenen Testrechnungen erprobt, nicht gegen einen größeren Bestand. | Fehlalarme an echten Rechnungen sammeln; bei Bedarf Fundstellen oder Muster erweitern. |
 
 ---
 
