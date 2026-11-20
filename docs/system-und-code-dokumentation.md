@@ -1,6 +1,6 @@
 # Rechnungslupe – interne System- und Code-Dokumentation
 
-Stand: Version 1.0.3 (POM), Quelltextstand Commit `058e43f` vom 07.11.2026.
+Stand: Version 1.1.0 (POM), Quelltextstand Commit `c2e161b` vom 20.11.2026.
 Zielgruppe: Entwicklerinnen und Entwickler, die Rechnungslupe warten, erweitern oder ausliefern.
 Anwenderhinweise stehen in der [README](../README.md); diese Datei beschreibt, **wie das System gebaut ist und warum**.
 
