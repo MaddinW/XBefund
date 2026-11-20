@@ -112,6 +112,11 @@ public final class InvoiceValidator {
             }
         }
 
+        // 4. Eigene Regeln (§ 14 UStG), die KoSIT nicht abdeckt
+        if (xml != null) {
+            findings.addAll(ServiceDateCheck.check(xml));
+        }
+
         boolean valid = mustangVerdict != Verdict.INVALID && kositVerdict != Verdict.INVALID;
         String format = !pdf && !hasXmlRoot(file) ? "kein lesbares XML" : describeFormat(pdf, xml != null, syntax);
         return new ValidationResult(file, format, profile, valid, mustangVerdict, kositVerdict,
