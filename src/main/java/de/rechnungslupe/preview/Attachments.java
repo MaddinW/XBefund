@@ -11,7 +11,6 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Locale;
 
 /** Holt die in die Rechnung eingebetteten Anhänge (BT-125) aus UBL und CII. */
 public final class Attachments {
