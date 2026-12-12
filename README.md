@@ -2,7 +2,7 @@
 
 Offline-Werkzeug zur genauen Untersuchung von E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) aus dem Support.
 
-- **Mustang** (ZUGFeRD/Factur-X, PDF/A-3, EN 16931) als Bibliothek
+- **Mustang** (ZUGFeRD/Factur-X bis Version 2.6, PDF/A-3, EN 16931) als Bibliothek
 - **KoSIT-Validator** mit der XRechnung-Prüfkonfiguration (UBL und CII), läuft als eigener Prozess
 - Ergebnis je Prüfer getrennt; Sprung von jedem Befund zur Stelle im XML; HTML-Prüfbericht
 - Rechnungsvorschau mit den Daten der Rechnung, gegliedert nach EN 16931 (BT-/BG-Nummern), auch als PDF
@@ -75,7 +75,7 @@ Prüfregeln (`config\xrechnung\`) und KoSIT-Validator (`libs\`) sind enthalten, 
 `tools/jdk-mac/Contents/Home` und Maven unter `tools/maven-mac/bin/mvn` verwendet;
 alternativ `JAVA_HOME` und `MVN` setzen. Der Maven-Cache liegt unter `tools/m2`.
 Ein bestehendes App-Bundle muss vor einem erneuten Build verschoben werden.
-Die POM ist die einzige Versionsquelle: aktuell `1.1.0` für Anwendung und beide
+Die POM ist die einzige Versionsquelle: aktuell `1.2.0` für Anwendung und beide
 Bundle-Versionsfelder. Beide Paketierungsskripte lesen diese Version. Maven erzeugt
 den versionsneutralen Dateinamen `target/rechnungslupe.jar`. Für macOS muss die
 Version aus drei Zahlen mit einer ersten Zahl größer null bestehen. Für einen

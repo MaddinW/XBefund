@@ -18,6 +18,9 @@ $app = Join-Path $dist 'Rechnungslupe'
 $modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.httpserver,jdk.xml.dom,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.crypto.mscapi'
 
 Write-Host '1/5 Maven-Build'
+# Maven räumt target\lib nicht auf; ohne Löschen lägen nach einem Update alte und neue JARs nebeneinander.
+$lib = Join-Path $root 'target\lib'
+if (Test-Path $lib) { Remove-Item $lib -Recurse -Force }
 & $mvn -q -B -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw 'Maven-Build fehlgeschlagen' }
 $mainJar = Get-Item (Join-Path $root 'target\rechnungslupe.jar')

@@ -26,6 +26,9 @@ function Get-Latest-Release($repo) {
 }
 
 function Build-Project {
+    # Maven räumt target\lib nicht auf; ohne Löschen lägen nach einem Update alte und neue JARs nebeneinander.
+    $lib = Join-Path $root 'target\lib'
+    if (Test-Path $lib) { Remove-Item $lib -Recurse -Force }
     & $mvn -q -B -DskipTests package test-compile
     if ($LASTEXITCODE -ne 0) { throw 'Maven-Build fehlgeschlagen' }
 }

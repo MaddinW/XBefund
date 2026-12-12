@@ -33,6 +33,8 @@ INPUT="$BUILD/input"
 mkdir -p "$INPUT"
 
 echo '1/4 Maven-Build einschließlich Tests'
+# Maven räumt target/lib nicht auf; sonst lägen nach einem Update alte und neue JARs nebeneinander.
+rm -rf "$ROOT/target/lib"
 "$MVN" -B -ntp "-Dmaven.repo.local=$ROOT/tools/m2" package
 # Version aus der POM lesen, ohne sie im Paketierungsskript zu duplizieren.
 VERSION="$(/usr/bin/xmllint --xpath 'string(/*[local-name()="project"]/*[local-name()="version"])' pom.xml)"

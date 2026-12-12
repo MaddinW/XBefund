@@ -88,7 +88,7 @@ Rechnungslupe prüft jede Datei mit **zwei unabhängigen Prüfern** und zeigt de
 
 | Prüfer | Prüft | Wofür maßgeblich |
 |---|---|---|
-| **Mustang** | PDF/A-3, ZUGFeRD/Factur-X-Struktur, EN-16931-Regeln im XML | **ZUGFeRD/Factur-X** |
+| **Mustang** | PDF/A-3, ZUGFeRD/Factur-X-Struktur (bis ZUGFeRD 2.6), EN-16931-Regeln im XML | **ZUGFeRD/Factur-X** |
 | **KoSIT** | XML-Schema (XSD) und Schematron-Regeln für **XRechnung** und EN 16931 (UBL und CII) | **XRechnung** |
 
 Daraus entstehen drei farbige Anzeigen oben rechts:

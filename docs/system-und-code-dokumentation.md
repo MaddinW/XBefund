@@ -1,6 +1,6 @@
 # Rechnungslupe – interne System- und Code-Dokumentation
 
-Stand: Version 1.1.0 (POM), Quelltextstand Commit `e09c837` (Tag `v1.1.0`) vom 20.11.2026.
+Stand: Version 1.2.0 (POM, Tag `v1.2.0`) vom 12.12.2026.
 Zielgruppe: Entwicklerinnen und Entwickler, die Rechnungslupe warten, erweitern oder ausliefern.
 Anwenderhinweise stehen in der [README](../README.md); diese Datei beschreibt, **wie das System gebaut ist und warum**.
 
@@ -58,13 +58,13 @@ Bewusste Grenzen:
 | Oberfläche | Swing (System-Look-and-Feel), kein Framework | `ui/` |
 | Build | Maven 3.9.x; JAR heißt versionsneutral `target/rechnungslupe.jar`, Abhängigkeiten werden nach `target/lib` kopiert (`maven-dependency-plugin`, Phase `package`) | [pom.xml](../pom.xml) |
 | Tests | JUnit Jupiter 5.11.4 | [pom.xml](../pom.xml) |
-| Prüfung 1 | **Mustang Validator** 2.26.0 (`org.mustangproject:validator`, bringt u. a. veraPDF, PDFBox, Saxon-HE, ph-schematron mit) – **als Bibliothek im Prozess** | `<mustang.version>` |
+| Prüfung 1 | **Mustang Validator** 2.27.0 (`org.mustangproject:validator`, bringt u. a. veraPDF, PDFBox, Saxon-HE, ph-schematron mit) – **als Bibliothek im Prozess** | `<mustang.version>` |
 | Prüfung 2 | **KoSIT-Validator** (Standalone-JAR, Version wird aus dem JAR gelesen) mit der **XRechnung-Prüfkonfiguration** – **als eigener Prozess** | `libs/`, `config/xrechnung/` |
-| PDF-Erzeugung | Apache FOP 2.11 (transitiv über Mustang), Schrift Noto Sans 2.015 aus dem JAR | `PreviewPdf`, `src/main/resources/fonts/` |
+| PDF-Erzeugung | Apache FOP 2.12 (transitiv über Mustang), Schrift Noto Sans 2.015 aus dem JAR | `PreviewPdf`, `src/main/resources/fonts/` |
 | PDF-Anzeige | Apache PDFBox 3.0.8 (transitiv) für Anhänge | `PdfView` |
 | Logging | `slf4j-nop` (SLF4J wird stumm geschaltet); `org.verapdf` und `org.apache.fop` werden per `java.util.logging` auf `SEVERE` gesetzt | `Main`, `PreviewPdf` |
 
-Direkte Abhängigkeiten im POM sind nur Mustang, `slf4j-nop` und JUnit. Alles Weitere (79 JARs in `target/lib`, u. a. Saxon, Batik, FOP, PDFBox, JAXB, ph-*) kommt transitiv über Mustang.
+Direkte Abhängigkeiten im POM sind nur Mustang, `slf4j-nop` und JUnit. Alles Weitere (78 JARs in `target/lib`, u. a. Saxon, Batik, FOP, PDFBox, JAXB, ph-*) kommt transitiv über Mustang.
 
 **Warum der KoSIT-Validator ein eigener Prozess ist:** Er bringt eigene Saxon-/XML-Bibliotheken mit, die mit denen von Mustang kollidieren könnten. Das KoSIT-JAR darf deshalb **nie** in den Haupt-Classpath der Anwendung geraten (siehe [10](#10-auslieferung-windows-macos): Es wird erst *nach* `jpackage` ins Paket kopiert).
 
@@ -515,7 +515,7 @@ Nicht Teil der JUnit-Läufe; Aufruf z. B. mit `java -cp target/classes;target/te
 
 ## 10. Auslieferung (Windows, macOS)
 
-**Einzige Versionsquelle ist `pom.xml` (`<version>`).** `AppInfo` liest sie zur Laufzeit aus den Maven-Metadaten des JAR, beide Paketierungsskripte lesen sie aus der POM. Für macOS muss sie die Form `MAJOR.MINOR.PATCH` mit `MAJOR > 0` haben (kein `-SNAPSHOT`). Pro Versionsnummer gibt es nur einen veröffentlichten Binärstand; Releases sind per Git-Tag `vX.Y.Z` markiert (bisher `v1.0.1`–`v1.0.3` und `v1.1.0`).
+**Einzige Versionsquelle ist `pom.xml` (`<version>`).** `AppInfo` liest sie zur Laufzeit aus den Maven-Metadaten des JAR, beide Paketierungsskripte lesen sie aus der POM. Für macOS muss sie die Form `MAJOR.MINOR.PATCH` mit `MAJOR > 0` haben (kein `-SNAPSHOT`). Pro Versionsnummer gibt es nur einen veröffentlichten Binärstand; Releases sind per Git-Tag `vX.Y.Z` markiert (bisher `v1.0.1`–`v1.0.3`, `v1.1.0` und `v1.2.0`).
 
 ### 10.1 Windows – `packaging\package.ps1`
 
@@ -562,7 +562,7 @@ Noto Sans 2.015 Regular/Bold (SIL OFL 1.1) liegen unverändert in `src/main/reso
 | Befehl | Wirkung |
 |---|---|
 | `packaging\update.ps1` | zeigt eingesetzte und neueste Versionen samt Release-Links; ändert nichts |
-| `… -Apply` | Sicherung nach `backup\<Zeitstempel>`, lädt neue Konfiguration/KoSIT-JAR, setzt `mustang.version` in der POM, baut neu, startet den Regressionstest |
+| `… -Apply` | Sicherung nach `backup\<Zeitstempel>`, lädt neue Konfiguration/KoSIT-JAR, setzt `mustang.version` in der POM, baut neu (leert dabei `target\lib`, damit keine alten JARs im Classpath bleiben), startet den Regressionstest |
 | `… -Apply -Force` | spielt auch ohne neuere Version neu ein |
 | `… -SkipRegression` | überspringt den Regressionstest nach dem Update |
 | `… -Rollback` | stellt die letzte Sicherung wieder her und baut neu |
