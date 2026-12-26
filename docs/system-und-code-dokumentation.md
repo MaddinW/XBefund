@@ -1,6 +1,6 @@
 # XBefund – interne System- und Code-Dokumentation
 
-Stand: Version 1.3.0 (POM) vom 26.12.2026. Bis Version 1.2.0 hieß das Programm „Rechnungslupe“.
+Stand: Version 1.3.0 (POM, Tag `v1.3.0`) vom 26.12.2026. Bis Version 1.2.0 hieß das Programm „Rechnungslupe“.
 Zielgruppe: Entwicklerinnen und Entwickler, die XBefund warten, erweitern oder ausliefern.
 Anwenderhinweise stehen in der [README](../README.md); diese Datei beschreibt, **wie das System gebaut ist und warum**.
 
@@ -522,7 +522,7 @@ Nicht Teil der JUnit-Läufe; Aufruf z. B. mit `java -cp target/classes;target/te
 
 ## 10. Auslieferung (Windows, macOS)
 
-**Einzige Versionsquelle ist `pom.xml` (`<version>`).** `AppInfo` liest sie zur Laufzeit aus den Maven-Metadaten des JAR, beide Paketierungsskripte lesen sie aus der POM. Für macOS muss sie die Form `MAJOR.MINOR.PATCH` mit `MAJOR > 0` haben (kein `-SNAPSHOT`). Pro Versionsnummer gibt es nur einen veröffentlichten Binärstand; Releases sind per Git-Tag `vX.Y.Z` markiert (bisher `v1.0.1`–`v1.0.3`, `v1.1.0` und `v1.2.0`).
+**Einzige Versionsquelle ist `pom.xml` (`<version>`).** `AppInfo` liest sie zur Laufzeit aus den Maven-Metadaten des JAR, beide Paketierungsskripte lesen sie aus der POM. Für macOS muss sie die Form `MAJOR.MINOR.PATCH` mit `MAJOR > 0` haben (kein `-SNAPSHOT`). Pro Versionsnummer gibt es nur einen veröffentlichten Binärstand; Releases sind per Git-Tag `vX.Y.Z` markiert (bisher `v1.0.1`–`v1.0.3`, `v1.1.0`, `v1.2.0` und `v1.3.0`).
 
 ### 10.1 Windows – `packaging\package.ps1`
 
