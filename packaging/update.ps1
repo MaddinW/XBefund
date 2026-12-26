@@ -18,7 +18,7 @@ $configDir = Join-Path $root 'config\xrechnung'
 $kositJar = Join-Path $root 'libs\kosit-validator-standalone.jar'
 $pom = Join-Path $root 'pom.xml'
 $backupRoot = Join-Path $root 'backup'
-$headers = @{ 'User-Agent' = 'rechnungslupe-update' }
+$headers = @{ 'User-Agent' = 'xbefund-update' }
 
 function Get-Latest-Release($repo) {
     try { Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers $headers }
@@ -41,7 +41,12 @@ if ($Rollback) {
     if (Test-Path $configDir) { Remove-Item $configDir -Recurse -Force }
     Copy-Item (Join-Path $last.FullName 'xrechnung') $configDir -Recurse
     Copy-Item (Join-Path $last.FullName 'kosit-validator-standalone.jar') $kositJar -Force
-    Copy-Item (Join-Path $last.FullName 'pom.xml') $pom -Force
+    # Nur die Mustang-Version übernehmen: Eine ältere POM hätte noch andere Projektangaben (Name, Version).
+    $oldMustang = ([regex]::Match((Get-Content (Join-Path $last.FullName 'pom.xml') -Raw), '<mustang\.version>([^<]+)</mustang\.version>')).Groups[1].Value
+    if (-not $oldMustang) { throw 'Mustang-Version in der Sicherung nicht gefunden.' }
+    $text = Get-Content $pom -Raw -Encoding UTF8
+    $text = $text -replace '<mustang\.version>[^<]+</mustang\.version>', "<mustang.version>$oldMustang</mustang.version>"
+    [IO.File]::WriteAllText($pom, $text, (New-Object Text.UTF8Encoding($false)))
     Build-Project
     Write-Host 'Fertig. Zum Ausliefern: packaging\package.ps1'
     return
@@ -50,7 +55,7 @@ if ($Rollback) {
 # ------------------------------------------------------- Aktuelle Versionen
 if (-not (Test-Path (Join-Path $root 'target\classes'))) { Build-Project }
 $cur = @{}
-& $java "-Drechnungslupe.home=$root" -cp 'target\classes;target\lib\*' de.rechnungslupe.Main --versions |
+& $java "-Dxbefund.home=$root" -cp 'target\classes;target\lib\*' de.xbefund.Main --versions |
     ForEach-Object { $k, $v = $_ -split '=', 2; $cur[$k] = $v }
 
 $releaseFile = Join-Path $configDir 'RELEASE.txt'
@@ -98,7 +103,7 @@ Copy-Item $kositJar $backup
 Copy-Item $pom $backup
 Write-Host "`nSicherung: $backup"
 
-$tmp = Join-Path $env:TEMP ('rechnungslupe-update-' + [guid]::NewGuid().ToString('N'))
+$tmp = Join-Path $env:TEMP ('xbefund-update-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
     if ($cfgNew -or $Force) {
@@ -147,7 +152,7 @@ catch {
 }
 
 Write-Host 'Neue Versionen:'
-& $java "-Drechnungslupe.home=$root" -cp 'target\classes;target\lib\*' de.rechnungslupe.Main --versions | ForEach-Object { "  $_" }
+& $java "-Dxbefund.home=$root" -cp 'target\classes;target\lib\*' de.xbefund.Main --versions | ForEach-Object { "  $_" }
 
 if ($SkipRegression) {
     Write-Host "`nRegressionstest übersprungen."

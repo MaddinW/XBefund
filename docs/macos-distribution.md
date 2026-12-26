@@ -1,7 +1,7 @@
 # macOS-Verteilung: technische Vorbereitung
 
 Stand: 07.11.2026. Lokaler Kandidat 1.0.1, ARM64, Temurin 21.0.13 und Maven 3.9.11.
-Ergebnis: `dist/macos/Rechnungslupe.app`. Keine Developer-ID-Signierung,
+Ergebnis: `dist/macos/XBefund.app`. Keine Developer-ID-Signierung,
 Notarisierung, Dateizuordnung, Open-File-Integration, DMG-/PKG-Erstellung oder Veröffentlichung.
 
 ## Regression vor und nach den Änderungen
@@ -98,9 +98,9 @@ Pro Versionsnummer nur ein veröffentlichter Binärstand; spätere Update-Metada
 diese gemeinsame Version verwenden. Ein automatischer App-Updater wurde nicht ergänzt;
 die bisherige Update-Abfrage betrifft weiterhin Validatoren und Regeln.
 
-Maven erzeugt versionsneutral `target/rechnungslupe.jar`; beide Paketierungsskripte und
+Maven erzeugt versionsneutral `target/xbefund.jar`; beide Paketierungsskripte und
 der Windows-Entwicklungslauncher verwenden diesen festen Namen. Der Windows-Build löscht
-nur seinen eigenen Build-Ordner und `dist/Rechnungslupe`, damit ein macOS-Bundle nicht
+nur seinen eigenen Build-Ordner und `dist/XBefund`, damit ein macOS-Bundle nicht
 versehentlich entfernt wird. Die Windows-Skripte wurden hier statisch geprüft, aber nicht
 auf Windows ausgeführt.
 
@@ -122,15 +122,15 @@ Dateidialog, vier grüne Prüfergebnisse, Anzeige des einseitigen PDF-Anhangs un
 über die App-Oberfläche erfolgreich. Hierfür liegen unveränderte Kopien der vier
 öffentlichen Beispiele unter `target/release-smoke-input`. Der GUI-Export liegt dort als
 `04-attachment-Vorschau.pdf`. Der Prozessnachweis zeigt die Runtime sowie Validator und
-Prüfregeln ausschließlich aus `dist/macos/Rechnungslupe.app` und lokale 127.0.0.1-Listener.
+Prüfregeln ausschließlich aus `dist/macos/XBefund.app` und lokale 127.0.0.1-Listener.
 
 Der ausführbare Diagnosehelfer kann nach `mvn test-compile` wie folgt wiederholt werden:
 
 ```sh
-dist/macos/Rechnungslupe.app/Contents/runtime/Contents/Home/bin/java \
-  "-Drechnungslupe.home=$PWD/dist/macos/Rechnungslupe.app/Contents/app" \
-  -cp 'dist/macos/Rechnungslupe.app/Contents/app/*:target/test-classes' \
-  de.rechnungslupe.regression.BundleSmoke target/macos-smoke \
+dist/macos/XBefund.app/Contents/runtime/Contents/Home/bin/java \
+  "-Dxbefund.home=$PWD/dist/macos/XBefund.app/Contents/app" \
+  -cp 'dist/macos/XBefund.app/Contents/app/*:target/test-classes' \
+  de.xbefund.regression.BundleSmoke target/macos-smoke \
   samples/xrechnung-testsuite/src/test/business-cases/standard/01.01a-INVOICE_ubl.xml \
   samples/xrechnung-testsuite/src/test/business-cases/standard/01.01a-INVOICE_uncefact.xml \
   samples/mustang/library/src/test/resources/EN16931_Einfach.pdf \
@@ -139,7 +139,7 @@ dist/macos/Rechnungslupe.app/Contents/runtime/Contents/Home/bin/java \
 
 ## Spätere Signierung und Notarisierung
 
-Bereits vorhanden: feste Bundle-ID `de.rechnungslupe.app`, gemeinsame numerische Version,
+Bereits vorhanden: feste Bundle-ID `de.xbefund.app`, gemeinsame numerische Version,
 ARM64-Launcher/-Runtime, lokale Ressourcen und Schriftlizenz. Auf diesem Mac sind die
 Command Line Tools und `notarytool` vorhanden. Zertifikate und Accountdaten wurden nicht geprüft.
 
@@ -171,15 +171,15 @@ macOS-Versionen. Dateizuordnungen und Open-File-Events bleiben ausdrücklich au�
 ## Geänderte Dateien
 
 - `pom.xml`: gemeinsame Version und fester JAR-Dateiname.
-- `src/main/java/de/rechnungslupe/preview/PreviewPdf.java`: mitgelieferte Fonts statt Windows-Suche.
+- `src/main/java/de/xbefund/preview/PreviewPdf.java`: mitgelieferte Fonts statt Windows-Suche.
 - `src/main/resources/fonts/NotoSans-Regular.ttf`, `NotoSans-Bold.ttf`, `OFL.txt`, `README.md`: Fontdateien, Lizenz, Herkunft und Prüfsummen.
-- `src/test/java/de/rechnungslupe/preview/PreviewPdfFontTest.java`: Einbettungs-/Unicode-Test.
-- `src/test/java/de/rechnungslupe/regression/Regression.java`: optionale Ergebnistabelle und technische Zähler.
-- `src/test/java/de/rechnungslupe/regression/BundleSmoke.java`: wiederholbarer Integrationstest.
+- `src/test/java/de/xbefund/preview/PreviewPdfFontTest.java`: Einbettungs-/Unicode-Test.
+- `src/test/java/de/xbefund/regression/Regression.java`: optionale Ergebnistabelle und technische Zähler.
+- `src/test/java/de/xbefund/regression/BundleSmoke.java`: wiederholbarer Integrationstest.
 - `packaging/package-macos.sh`: POM-Version, Lizenzkopie, optionales separates Ausgabeziel.
 - `packaging/regression-macos.sh`: Regression mit Produktionsdateien des Bundles.
 - `packaging/package.ps1`: gemeinsame Version, fester JAR-Name, Lizenzkopie und getrennte Bereinigung.
-- `Rechnungslupe.cmd`: versionsneutraler Entwicklungs-Classpath.
+- `XBefund.cmd`: versionsneutraler Entwicklungs-Classpath.
 - `README.md` und diese Datei: Bedienung, Entscheidungen, Ergebnisse und Verteilungsvoraussetzungen.
 
 Bereits vor dieser Arbeit vorhandene lokale Änderungen wurden fortgeführt; die unversionierte

@@ -3,8 +3,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-BUNDLE="${1:-$ROOT/dist/macos/Rechnungslupe.app}"
-if [[ ! -f target/test-classes/de/rechnungslupe/regression/Regression.class ]]; then
+BUNDLE="${1:-$ROOT/dist/macos/XBefund.app}"
+if [[ ! -f target/test-classes/de/xbefund/regression/Regression.class ]]; then
     echo 'Zuerst Maven package/test-compile ausführen.' >&2
     exit 2
 fi
@@ -16,7 +16,7 @@ for SAMPLE in mustang xrechnung-testsuite; do
 done
 mkdir -p target
 "$BUNDLE/Contents/runtime/Contents/Home/bin/java" \
-    "-Drechnungslupe.home=$BUNDLE/Contents/app" \
+    "-Dxbefund.home=$BUNDLE/Contents/app" \
     "-Dregression.results=$ROOT/target/macos-regression-results.tsv" \
     -cp "$BUNDLE/Contents/app/*:$ROOT/target/test-classes" \
-    de.rechnungslupe.regression.Regression --check 2>&1 | tee target/macos-regression.log
+    de.xbefund.regression.Regression --check 2>&1 | tee target/macos-regression.log

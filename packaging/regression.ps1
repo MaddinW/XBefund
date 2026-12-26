@@ -15,5 +15,5 @@ if (-not $NoBuild) {
 }
 
 $mode = if ($Update) { '--update' } else { '--check' }
-& (Join-Path $env:JAVA_HOME 'bin\java.exe') "-Drechnungslupe.home=$root" -cp 'target\classes;target\test-classes;target\lib\*' de.rechnungslupe.regression.Regression $mode
+& (Join-Path $env:JAVA_HOME 'bin\java.exe') "-Dxbefund.home=$root" -cp 'target\classes;target\test-classes;target\lib\*' de.xbefund.regression.Regression $mode
 exit $LASTEXITCODE

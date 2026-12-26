@@ -1,15 +1,19 @@
-# Rechnungslupe
+# XBefund
 
-Offline-Werkzeug zur genauen Untersuchung von E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) aus dem Support.
+**Der Röntgenblick für E-Rechnungen.** XRechnung und ZUGFeRD offline prüfen, Fehler direkt im XML finden.
+
+> **Haftungsausschluss:** Technische Validierung, keine Steuer- oder Rechtsberatung. Alle Ergebnisse ohne Gewähr.
+> Wenden Sie sich im Zweifel an eine Steuerberatung oder Rechtsanwaltskanzlei.
 
 - **Mustang** (ZUGFeRD/Factur-X bis Version 2.6, PDF/A-3, EN 16931) als Bibliothek
 - **KoSIT-Validator** mit der XRechnung-Prüfkonfiguration (UBL und CII), läuft als eigener Prozess
 - Ergebnis je Prüfer getrennt; Sprung von jedem Befund zur Stelle im XML; HTML-Prüfbericht
+- Peppol-BIS-Billing-Rechnungen werden erkannt; die Peppol-Regeln selbst werden noch nicht vollständig geprüft
 - Rechnungsvorschau mit den Daten der Rechnung, gegliedert nach EN 16931 (BT-/BG-Nummern), auch als PDF
 
 ## Benutzen
 
-`dist\Rechnungslupe\Rechnungslupe.exe` starten oder Rechnungen (PDF/XML) darauf ziehen.
+`dist\XBefund\XBefund.exe` starten oder Rechnungen (PDF/XML) darauf ziehen.
 Die Runtime ist enthalten, es muss nichts installiert werden.
 
 **Rechnungsvorschau:** Reiter „Rechnungsvorschau“ (Strg+2) zeigt Kopfdaten, Verkäufer, Käufer, Zahlung, Positionen,
@@ -17,7 +21,7 @@ Steuer und Summen mit den Geschäftsbegriffen der EN 16931 (z. B. BT-31 USt-IdNr
 fehlen, stehen rot oben und an der Stelle; wichtige Angaben ohne Wert (z. B. Verkäuferkennung) erscheinen als
 „nicht angegeben“. Über „Vorschau als PDF…“ (Strg+P) wird sie als A4-PDF gespeichert. Die PDF ist eine
 Datenvorschau aus dem XML, kein Original-Rechnungsdokument. Ohne Oberfläche:
-`Rechnungslupe.exe --pdf rechnung.xml vorschau.pdf` (die Runtime-`java.exe` mit `de.rechnungslupe.Main --pdf …`).
+`XBefund.exe --pdf rechnung.xml vorschau.pdf` (die Runtime-`java.exe` mit `de.xbefund.Main --pdf …`).
 Unterstützt werden UBL (Invoice, CreditNote) und CII. Die PDF-Vorschau bettet die mitgelieferte
 Noto Sans 2.015 (Regular/Bold, SIL OFL 1.1) ein und benötigt keine lokal installierten Schriften.
 
@@ -26,8 +30,6 @@ CII `AttachmentBinaryObject`), erscheint der Reiter „Anhänge“ (Strg+3) mit 
 werden direkt angezeigt (Zoom: Seitenbreite bis 200 %), jeder Anhang lässt sich speichern. „Extern öffnen“ gibt nur
 PDF und Bilder an das Betriebssystem weiter, andere Dateitypen werden nie ausgeführt. Dateinamen aus der Rechnung
 werden vor dem Speichern von Pfadanteilen und Sonderzeichen bereinigt.
-
-## Einrichten (neuer Rechner)
 
 ### Sammelausgabe geprüfter Rechnungen
 
@@ -48,6 +50,8 @@ fehlgeschlagene Rechnungen mit Fehlerursachen. Ein Abbruch der Ordnerauswahl erz
 
 Implementierung und Prüfungen: [Sammelausgabe](docs/batch-export.md).
 
+## Einrichten (neuer Rechner)
+
 ### Werkzeuge und Testdaten
 
 Nicht im Repository sind die portablen Werkzeuge (`tools\`) und die Beispielrechnungen (`samples\`).
@@ -64,28 +68,28 @@ Prüfregeln (`config\xrechnung\`) und KoSIT-Validator (`libs\`) sind enthalten, 
 | Zweck | Befehl |
 |---|---|
 | Bauen und Testen | `tools\maven\bin\mvn.cmd package` (mit `JAVA_HOME=tools\jdk`) |
-| Starten (Entwicklung) | `Rechnungslupe.cmd [datei ...]` |
-| Konsole | `Rechnungslupe.cmd --cli datei.pdf` |
+| Starten (Entwicklung) | `XBefund.cmd [datei ...]` |
+| Konsole | `XBefund.cmd --cli datei.pdf` |
 | Auslieferung bauen | `powershell -ExecutionPolicy Bypass -File packaging\package.ps1` |
 
 ## Lokaler macOS-Prototyp (Apple Silicon)
 
 `bash packaging/package-macos.sh` baut mit Tests eine lokale
-`dist/macos/Rechnungslupe.app`. Standardmäßig werden das macOS-ARM64-JDK unter
+`dist/macos/XBefund.app`. Standardmäßig werden das macOS-ARM64-JDK unter
 `tools/jdk-mac/Contents/Home` und Maven unter `tools/maven-mac/bin/mvn` verwendet;
 alternativ `JAVA_HOME` und `MVN` setzen. Der Maven-Cache liegt unter `tools/m2`.
 Ein bestehendes App-Bundle muss vor einem erneuten Build verschoben werden.
-Die POM ist die einzige Versionsquelle: aktuell `1.2.0` für Anwendung und beide
+Die POM ist die einzige Versionsquelle: aktuell `1.3.0` für Anwendung und beide
 Bundle-Versionsfelder. Beide Paketierungsskripte lesen diese Version. Maven erzeugt
-den versionsneutralen Dateinamen `target/rechnungslupe.jar`. Für macOS muss die
+den versionsneutralen Dateinamen `target/xbefund.jar`. Für macOS muss die
 Version aus drei Zahlen mit einer ersten Zahl größer null bestehen. Für einen
 separaten Build-Ausgabeordner kann `MAC_DEST` gesetzt werden.
 
 Die App enthält ihre ARM64-Runtime einschließlich `bin/java` für den KoSIT-Kindprozess.
 KoSIT und Prüfregeln liegen unter `Contents/app/libs` und `Contents/app/config`;
-der Launcher setzt `rechnungslupe.home=$APPDIR` auf `Contents/app`, unabhängig vom
+der Launcher setzt `xbefund.home=$APPDIR` auf `Contents/app`, unabhängig vom
 Arbeitsverzeichnis. Start im Finder per Doppelklick oder mit
-`open dist/macos/Rechnungslupe.app`. Rechnungen zunächst über „Rechnungen öffnen…“ laden.
+`open dist/macos/XBefund.app`. Rechnungen zunächst über „Rechnungen öffnen…“ laden.
 
 Das Skript erstellt nur ein App-Image, keinen Installer und kein DMG. Es fordert keine
 Developer-ID-Signierung oder Notarisierung an; die von JDK/macOS verwendeten technischen
@@ -133,17 +137,17 @@ Die Versionen im Programm und im Bericht werden aus den eingesetzten Dateien gel
 
 **Info → Nach Updates suchen…** vergleicht die eingesetzten Versionen von Prüfregeln, KoSIT-Validator und
 Mustang mit den neuesten Veröffentlichungen (GitHub, Maven Central). Die App ändert dabei nichts; eingespielt
-wird weiter mit `packaging\update.ps1` samt Regressionstest. Das ist der einzige Netzzugriff der Rechnungslupe,
+wird weiter mit `packaging\update.ps1` samt Regressionstest. Das ist der einzige Netzzugriff von XBefund,
 er erfolgt nur auf Knopfdruck, und es gehen nur Versionsabfragen raus, keine Rechnungsdaten.
 Der eingesetzte Stand der Prüfregeln steht in `config\xrechnung\RELEASE.txt` (schreibt `update.ps1`).
 
 - Proxy: Es wird der in Windows eingestellte Proxy verwendet. Vertraut Java dem Zertifikat nicht (Firmennetz mit
-  HTTPS-Prüfung), wird einmal mit der Windows-Zertifikatsablage wiederholt (`-Drechnungslupe.trust=windows` erzwingt das).
-- Ohne Oberfläche: `java.exe -cp … de.rechnungslupe.Main --updates`; Exit-Code 0 aktuell, 1 Update verfügbar, 2 Abfrage gescheitert.
+  HTTPS-Prüfung), wird einmal mit der Windows-Zertifikatsablage wiederholt (`-Dxbefund.trust=windows` erzwingt das).
+- Ohne Oberfläche: `java.exe -cp … de.xbefund.Main --updates`; Exit-Code 0 aktuell, 1 Update verfügbar, 2 Abfrage gescheitert.
 
 ## KoSIT im Dauerbetrieb
 
-Beim ersten Prüfen startet die Rechnungslupe den KoSIT-Validator als lokalen Dienst (nur `127.0.0.1`,
+Beim ersten Prüfen startet XBefund den KoSIT-Validator als lokalen Dienst (nur `127.0.0.1`,
 zufälliger Port) und beendet ihn nach 5 Minuten Leerlauf bzw. beim Schließen. Das spart das Neuladen der
 Regeln je Datei (Größenordnung: 100 ms statt mehreren Sekunden). Startet der Dienst nicht, wird jede Datei
 mit einem Einzelaufruf geprüft.
@@ -156,3 +160,11 @@ mit einem Einzelaufruf geprüft.
 - `packaging\` Skripte für Auslieferung, Update, Regressionstest, Beispiele
 - `docs\` [Benutzerhilfe](docs/benutzerhilfe.md) · interne Dokumentation: [System und Code](docs/system-und-code-dokumentation.md) · [Sammelausgabe](docs/batch-export.md) · [macOS-Verteilung](docs/macos-distribution.md)
 - `dist\` Ergebnis · `out\`, `build\`, `target\` erzeugte Dateien · `backup\` Sicherungen vor Updates
+
+## Lizenz
+
+Copyright 2026 Martin Weber. XBefund steht unter der [Apache License 2.0](LICENSE), die auch einen
+Gewährleistungs- und Haftungsausschluss enthält. Die mitgelieferten Komponenten haben eigene Lizenzen, siehe
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) und den Ordner [licenses](licenses).
+
+XBefund hieß bis Version 1.2.0 „Rechnungslupe“.

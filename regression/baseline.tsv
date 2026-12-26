@@ -1,43 +1,43 @@
 # Mustang 2.27.0 · KoSIT Validator 1.6.3 · Konfiguration XRechnung 3.0.2 (Stand 2026-09-02)
-mustang/Mustang-CLI/src/test/resources/EmptyPDFA1.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
+mustang/Mustang-CLI/src/test/resources/EmptyPDFA1.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
 mustang/Mustang-CLI/src/test/resources/cii.xml	VALID	VALID	0/1/6	M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008
-mustang/Mustang-CLI/src/test/resources/corrupt-factur-x-waytoosmall.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
+mustang/Mustang-CLI/src/test/resources/corrupt-factur-x-waytoosmall.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
 mustang/library/src/test/resources/EN16931_1_Teilrechnung.pdf	VALID	VALID	0/5/15	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R042,M:I:PEPPOL-EN16931-R042,M:I:PEPPOL-EN16931-R042,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/library/src/test/resources/EN16931_Einfach.pdf	VALID	VALID	0/0/7	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020
 mustang/library/src/test/resources/EXTENDED_Fremdwaehrung_wdis_fx-pdfa4.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
 mustang/library/src/test/resources/Extended_fremdwaehrung.xml	INVALID	INVALID	3/0/0	K:E:-,M:E:-,M:F:-
 mustang/library/src/test/resources/MustangBeispiel20221026.pdf	VALID	VALID	0/2/7	M:I:BR-DE-1,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505PDF14.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505PDFA3.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20171118_506blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20190610_507blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20201121_508blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
-mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20201121_508blankoA3.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505PDF14.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505PDFA3.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20170509_505blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20171118_506blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20190610_507blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20201121_508blanko.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
+mustang/library/src/test/resources/MustangGnuaccountingBeispielRE-20201121_508blankoA3.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
 mustang/library/src/test/resources/ORDER-X_EX01_ORDER_FULL_DATA-COMFORT.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
 mustang/library/src/test/resources/ORDER-X_EX01_ORDER_FULL_DATA-COMFORTorder-x.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/TESTXRECHNUNG_INVDSS_012015776085.XML	VALID	VALID	0/0/1	R:I:UStG-14-4-6
-mustang/library/src/test/resources/XRECHNUNG_Betriebskostenabrechnung.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/XRECHNUNG_Einfach.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/XRECHNUNG_Elektron.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/XRECHNUNG_Reisekostenabrechnung.ubl.xml	VALID	INVALID	1/0/0	K:E:-
+mustang/library/src/test/resources/TESTXRECHNUNG_INVDSS_012015776085.XML	VALID	VALID	0/0/1	X:I:UStG-14-4-6
+mustang/library/src/test/resources/XRECHNUNG_Betriebskostenabrechnung.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/XRECHNUNG_Einfach.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/XRECHNUNG_Elektron.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/XRECHNUNG_Reisekostenabrechnung.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
 mustang/library/src/test/resources/XRechnung_internalRecalcBug.xml	VALID	VALID	0/3/0	K:W:PEPPOL-EN16931-R120,M:W:-,M:W:PEPPOL-EN16931-R120
-mustang/library/src/test/resources/ZTESTZUGFERD_1_INVDSS_012015738820PDF-1.pdf	INVALID	NOT_APPLICABLE	6/13/2	K:I:-,M:E:FX-SCH-A-000420,M:E:FX-SCH-A-000453,M:E:FX-SCH-A-000872,M:E:FX-SCH-A-001014,M:E:FX-SCH-A-001014,M:E:FX-SCH-A-001014,M:W:FX-SCH-R-001609,M:W:FX-SCH-R-001650,M:W:FX-SCH-R-002027,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,R:I:UStG-14-4-6
+mustang/library/src/test/resources/ZTESTZUGFERD_1_INVDSS_012015738820PDF-1.pdf	INVALID	NOT_APPLICABLE	6/13/2	K:I:-,M:E:FX-SCH-A-000420,M:E:FX-SCH-A-000453,M:E:FX-SCH-A-000872,M:E:FX-SCH-A-001014,M:E:FX-SCH-A-001014,M:E:FX-SCH-A-001014,M:W:FX-SCH-R-001609,M:W:FX-SCH-R-001650,M:W:FX-SCH-R-002027,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,X:I:UStG-14-4-6
 mustang/library/src/test/resources/cii/01.01a-INVOICE.cii.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 mustang/library/src/test/resources/cii/02.03a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
 mustang/library/src/test/resources/cii/Factur-X_basic.xml	VALID	INVALID	1/0/7	K:E:-,M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020
-mustang/library/src/test/resources/cii/UC11_F202600022_EXTENDED_FX_CII_BT-X-589Only_on_GROUP_Line.xml	VALID	INVALID	1/0/1	K:E:-,R:I:UStG-14-4-6
+mustang/library/src/test/resources/cii/UC11_F202600022_EXTENDED_FX_CII_BT-X-589Only_on_GROUP_Line.xml	VALID	INVALID	1/0/1	K:E:-,X:I:UStG-14-4-6
 mustang/library/src/test/resources/cii/X19_01_Warenrechnung_fx.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
 mustang/library/src/test/resources/cii/bt17-response_1760553749128.cii.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/cii/extended_warenrechnung_based_doublecashdiscount.xml	VALID	INVALID	1/2/0	K:E:-,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
-mustang/library/src/test/resources/cii/facturFrMinimum.xml	VALID	INVALID	2/5/0	K:E:-,M:W:FX-SCH-R-001535,M:W:FX-SCH-R-001540,M:W:FX-SCH-R-001568,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,R:E:UStG-14-4-6
-mustang/library/src/test/resources/cii/lastschrift_iban_bug.xml	INVALID	VALID	1/3/7	K:W:CII-SR-465,M:E:CII-SR-465,M:I:BR-DE-20,M:I:BR-DE-21,M:I:BR-DE-27,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R061,M:W:CII-SR-465,M:W:PEPPOL-EN16931-R008,R:I:UStG-14-4-6
+mustang/library/src/test/resources/cii/facturFrMinimum.xml	VALID	INVALID	2/5/0	K:E:-,M:W:FX-SCH-R-001535,M:W:FX-SCH-R-001540,M:W:FX-SCH-R-001568,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,X:E:UStG-14-4-6
+mustang/library/src/test/resources/cii/lastschrift_iban_bug.xml	INVALID	VALID	1/3/7	K:W:CII-SR-465,M:E:CII-SR-465,M:I:BR-DE-20,M:I:BR-DE-21,M:I:BR-DE-27,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R061,M:W:CII-SR-465,M:W:PEPPOL-EN16931-R008,X:I:UStG-14-4-6
 mustang/library/src/test/resources/cii/minimalDebit.xml	VALID	VALID	0/0/6	M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020
 mustang/library/src/test/resources/factur-x-extended.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/factur-x.xml	VALID	VALID	0/1/6	M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008
-mustang/library/src/test/resources/factur-x_invoicingPeriod.xml	VALID	VALID	0/3/11	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R111,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,R:I:UStG-14-4-6
-mustang/library/src/test/resources/line-total-4-decimals.xml	INVALID	INVALID	3/0/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:F:-,R:I:UStG-14-4-6
+mustang/library/src/test/resources/factur-x_invoicingPeriod.xml	VALID	VALID	0/3/11	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R111,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,X:I:UStG-14-4-6
+mustang/library/src/test/resources/line-total-4-decimals.xml	INVALID	INVALID	3/0/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:F:-,X:I:UStG-14-4-6
 mustang/library/src/test/resources/migration/input/ZUGFeRD1-invoice-adjusted.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/migration/input/ZUGFeRD1-invoice.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/migration/input/ZUGFeRD1_COMFORT_Einfach.xml	VALID	INVALID	1/0/0	K:E:-
@@ -47,46 +47,46 @@ mustang/library/src/test/resources/migration/reference/ZUGFeRD2-invoice.xml	INVA
 mustang/library/src/test/resources/migration/reference/ZUGFeRD2_COMFORT_Einfach.xml	INVALID	INVALID	35/21/6	K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:E:CII-DT-031,K:W:CII-SR-013,K:W:CII-SR-450,M:E:-,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:E:CII-DT-031,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:CII-SR-013,M:W:CII-SR-450,M:W:FX-SCH-R-001568,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,M:W:FX-SCH-R-001660,M:W:FX-SCH-R-001660,M:W:FX-SCH-R-001661,M:W:FX-SCH-R-001661,M:W:FX-SCH-R-001702,M:W:FX-SCH-R-001703,M:W:FX-SCH-R-001704,M:W:FX-SCH-R-001705,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764
 mustang/library/src/test/resources/migration/reference/ZUGFeRD2_EXTENDED_Warenrechnung.xml	INVALID	INVALID	29/55/0	K:E:-,M:E:-,M:E:BR-21,M:E:BR-21,M:E:BR-21,M:E:BR-21,M:E:BR-21,M:E:BR-21,M:E:BR-21,M:E:BR-25,M:E:BR-FXEXT-BR-22,M:E:BR-FXEXT-BR-23,M:E:BR-FXEXT-BR-24,M:E:BR-FXEXT-BR-26,M:E:BR-FXEXT-CO-04,M:E:FX-SCH-A-000267,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-000270,M:E:FX-SCH-A-001084,M:E:FX-SCH-A-001084,M:E:FX-SCH-A-001084,M:E:FX-SCH-A-001084,M:E:FX-SCH-A-001084,M:E:FX-SCH-A-001084,M:W:FX-SCH-R-001568,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,M:W:FX-SCH-R-001660,M:W:FX-SCH-R-001660,M:W:FX-SCH-R-001661,M:W:FX-SCH-R-001661,M:W:FX-SCH-R-001686,M:W:FX-SCH-R-001686,M:W:FX-SCH-R-001686,M:W:FX-SCH-R-001686,M:W:FX-SCH-R-001687,M:W:FX-SCH-R-001687,M:W:FX-SCH-R-001687,M:W:FX-SCH-R-001687,M:W:FX-SCH-R-001702,M:W:FX-SCH-R-001703,M:W:FX-SCH-R-001704,M:W:FX-SCH-R-001705,M:W:FX-SCH-R-001734,M:W:FX-SCH-R-001734,M:W:FX-SCH-R-001734,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001740,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001746,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001764,M:W:FX-SCH-R-001765,M:W:FX-SCH-R-002020,M:W:FX-SCH-R-002020,M:W:FX-SCH-R-002021,M:W:FX-SCH-R-002021,M:W:FX-SCH-R-002137,M:W:FX-SCH-R-002232,M:W:FX-SCH-R-002232,M:W:FX-SCH-R-002233,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/library/src/test/resources/multiple-payment-means.cii.xml	VALID	VALID	0/0/9	M:I:BR-DE-19,M:I:BR-DE-19,M:I:BR-DE-19,M:I:BR-DE-19,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020
-mustang/library/src/test/resources/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.cii.xml	INVALID	INVALID	29/4/7	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-07,M:E:BR-CL-07,M:E:BR-CL-08,M:E:BR-CL-08,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:CII-DT-024,M:E:CII-SR-046,M:E:FX-SCH-A-000194,M:E:FX-SCH-A-000282,M:E:FX-SCH-A-000293,M:E:FX-SCH-A-000551,M:E:FX-SCH-A-000553,M:E:FX-SCH-A-000553,M:E:FX-SCH-A-000571,M:E:FX-SCH-A-000581,M:E:FX-SCH-A-000582,M:E:FX-SCH-A-000589,M:E:FX-SCH-A-000601,M:E:FX-SCH-A-000623,M:I:BR-DE-21,M:I:BR-TMP-2,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R120,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:CII-SR-464,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,R:I:UStG-14-4-6
-mustang/library/src/test/resources/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.ubl.xml	INVALID	INVALID	12/1/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:UBL-SR-58,M:E:UBL-SR-59,M:W:-,R:I:UStG-14-4-6
+mustang/library/src/test/resources/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.cii.xml	INVALID	INVALID	29/4/7	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-07,M:E:BR-CL-07,M:E:BR-CL-08,M:E:BR-CL-08,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:CII-DT-024,M:E:CII-SR-046,M:E:FX-SCH-A-000194,M:E:FX-SCH-A-000282,M:E:FX-SCH-A-000293,M:E:FX-SCH-A-000551,M:E:FX-SCH-A-000553,M:E:FX-SCH-A-000553,M:E:FX-SCH-A-000571,M:E:FX-SCH-A-000581,M:E:FX-SCH-A-000582,M:E:FX-SCH-A-000589,M:E:FX-SCH-A-000601,M:E:FX-SCH-A-000623,M:I:BR-DE-21,M:I:BR-TMP-2,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R120,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:CII-SR-464,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,X:I:UStG-14-4-6
+mustang/library/src/test/resources/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.ubl.xml	INVALID	INVALID	12/1/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:UBL-SR-58,M:E:UBL-SR-59,M:W:-,X:I:UStG-14-4-6
 mustang/library/src/test/resources/subinvoicelines/Extended_Fallschutz-Set_SubInvoiceLine_Bsp5.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/subinvoicelines/Extended_SubInvoiceLines_Hardware_Bsp2.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/subinvoicelines/Extended___SubInvoiceLines_Buero_Material_Bsp3__.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/subinvoicelines/Extended___SubInvoiceLines_Kaffee_Bundle_Set_Bsp4__.xml	INVALID	INVALID	3/0/0	K:E:-,M:E:BR-S-05,M:E:BR-S-05
 mustang/library/src/test/resources/subinvoicelines/ZUGFeRD_Extended__Abschlagsrechnung_SubInvoiceLine_u_LV_Nr_.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/subinvoicelines/invalidSubInvoiceLineHierarchy.xml	INVALID	INVALID	2/1/0	K:E:-,M:E:BR-FXEXT-08,M:W:-
-mustang/library/src/test/resources/testContractReferencedDocument.xml	INVALID	VALID	2/9/8	K:W:CII-SR-107,K:W:CII-SR-108,K:W:CII-SR-110,M:E:-,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:BR-DE-TMP-32,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:CII-SR-107,M:W:CII-SR-108,M:W:CII-SR-110,M:W:FX-SCH-R-001817,M:W:PEPPOL-EN16931-R008,R:E:UStG-14-4-6
+mustang/library/src/test/resources/testContractReferencedDocument.xml	INVALID	VALID	2/9/8	K:W:CII-SR-107,K:W:CII-SR-108,K:W:CII-SR-110,M:E:-,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:BR-DE-TMP-32,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:CII-SR-107,M:W:CII-SR-108,M:W:CII-SR-110,M:W:FX-SCH-R-001817,M:W:PEPPOL-EN16931-R008,X:E:UStG-14-4-6
 mustang/library/src/test/resources/test_invoice_contract.xml	VALID	VALID	0/0/0	
-mustang/library/src/test/resources/test_invoice_note.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
-mustang/library/src/test/resources/testout-MustangGnuaccountingBeispielRE-20171118_506fx.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/testout-XR-Edge.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/testout-ZF2PushAllowances.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/testout-ZF2PushEdge.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/testout-ZF2PushItemChargesAllowances.ubl.xml	INVALID	INVALID	2/2/0	K:E:-,M:E:UBL-SR-37,M:W:UBL-CR-635,M:W:UBL-CR-671
-mustang/library/src/test/resources/testout-ZF2new.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/testout-ZF2newEdge.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/library/src/test/resources/ubl-conv-ubl-output-factur-x.xml	VALID	INVALID	1/0/0	K:E:-
+mustang/library/src/test/resources/test_invoice_note.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
+mustang/library/src/test/resources/testout-MustangGnuaccountingBeispielRE-20171118_506fx.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-XR-Edge.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-ZF2PushAllowances.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-ZF2PushEdge.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-ZF2PushItemChargesAllowances.ubl.xml	INVALID	NOT_APPLICABLE	1/2/1	M:E:UBL-SR-37,M:W:UBL-CR-635,M:W:UBL-CR-671,X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-ZF2new.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/testout-ZF2newEdge.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/library/src/test/resources/ubl-conv-ubl-output-factur-x.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
 mustang/library/src/test/resources/ubl-creditnote.xml	INVALID	INVALID	2/0/0	K:E:-,M:F:-
 mustang/library/src/test/resources/ubl-selfbilled-01.20a-INVOICE_ubl.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/library/src/test/resources/ubl/01.01a-INVOICE.ubl.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 mustang/library/src/test/resources/ubl/04.01a-INVOICE_ubl.xml	VALID	INVALID	1/2/0	K:E:-,M:W:UBL-CR-190,M:W:UBL-CR-646
-mustang/library/src/test/resources/ubl/BT-128.ubl.xml	INVALID	INVALID	3/0/1	K:E:-,M:E:BR-CO-10,M:E:BR-CO-15,R:I:UStG-14-4-6
+mustang/library/src/test/resources/ubl/BT-128.ubl.xml	INVALID	NOT_APPLICABLE	2/0/2	M:E:BR-CO-10,M:E:BR-CO-15,X:I:PEPPOL-NICHT-GEPRUEFT,X:I:UStG-14-4-6
 mustang/library/src/test/resources/ubl/UBL-CreditNote-2.1-Example.ubl.xml	INVALID	INVALID	2/0/0	K:E:-,M:F:-
 mustang/library/src/test/resources/ubl/XRECHNUNG_Betriebskostenabrechnung.ubl.xml	VALID	VALID	0/0/0	
 mustang/library/src/test/resources/ubl/XRECHNUNG_Einfach.ubl.xml	VALID	VALID	0/0/0	
 mustang/library/src/test/resources/ubl/XRECHNUNG_Elektron.ubl.xml	VALID	VALID	0/0/0	
 mustang/library/src/test/resources/ubl/XRECHNUNG_Reisekostenabrechnung.ubl.xml	VALID	VALID	0/0/0	
 mustang/library/src/test/resources/ubl/XRECHNUNG_teilrechnung.ubl.xml	VALID	VALID	0/0/0	
-mustang/library/src/test/resources/ubl/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.ubl.xml	INVALID	INVALID	12/1/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:UBL-SR-58,M:E:UBL-SR-59,M:W:-,R:I:UStG-14-4-6
+mustang/library/src/test/resources/ubl/not_validating_full_invoice_based_onTest_EeISI_300_CENfullmodel.ubl.xml	INVALID	INVALID	12/1/1	K:E:cvc-complex-type.2.4.a,M:E:-,M:E:BR-64,M:E:BR-CL-07,M:E:BR-CL-11,M:E:BR-CL-19,M:E:BR-CL-19,M:E:BR-CL-22,M:E:BR-CL-25,M:E:BR-CL-25,M:E:UBL-SR-58,M:E:UBL-SR-59,M:W:-,X:I:UStG-14-4-6
 mustang/library/src/test/resources/ubl/periods.ubl.xml	INVALID	INVALID	3/0/0	K:E:-,M:E:-,M:E:BR-49
-mustang/library/src/test/resources/veraPDFtestsuite6-7-11-t01-fail-a.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
+mustang/library/src/test/resources/veraPDFtestsuite6-7-11-t01-fail-a.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
 mustang/library/src/test/resources/zugferd_invoice.pdf	VALID	NOT_APPLICABLE	0/1/1	K:I:-,M:W:-
 mustang/validator/src/test/resources/01.01a-INVOICE_ubl.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/validator/src/test/resources/01.01a-INVOICE_uncefact.xml	INVALID	VALID	1/2/0	K:W:CII-SR-351,M:E:-,M:W:CII-SR-351
 mustang/validator/src/test/resources/103767-Invoice-2026-03-24-1.pdf	VALID	VALID	0/0/3	M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21
 mustang/validator/src/test/resources/CII_XRechnung_with_Peppol_violation.xml	VALID	VALID	0/0/0	
-mustang/validator/src/test/resources/EN16931_Einfach.ubl.xml	VALID	INVALID	1/0/0	K:E:-
-mustang/validator/src/test/resources/FAIL_zugferd_2p1_MINIMUM_Rechnung_380.xml	INVALID	INVALID	2/1/1	K:E:-,M:E:-,M:W:FX-SCH-R-001535,R:I:UStG-14-4-6
+mustang/validator/src/test/resources/EN16931_Einfach.ubl.xml	VALID	NOT_APPLICABLE	0/0/1	X:I:PEPPOL-NICHT-GEPRUEFT
+mustang/validator/src/test/resources/FAIL_zugferd_2p1_MINIMUM_Rechnung_380.xml	INVALID	INVALID	2/1/1	K:E:-,M:E:-,M:W:FX-SCH-R-001535,X:I:UStG-14-4-6
 mustang/validator/src/test/resources/Facture_F20180027.pdf	VALID	VALID	0/0/4	M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R111,M:I:PEPPOL-EN16931-R111
 mustang/validator/src/test/resources/ORDER-X_EX01_ORDER_FULL_DATA-COMFORT.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
 mustang/validator/src/test/resources/UC10_F202600004_EXTENDED_FX_CII_Commentee.xml	VALID	INVALID	1/0/0	K:E:-
@@ -97,7 +97,7 @@ mustang/validator/src/test/resources/ZUGFeRD-invoice_rabatte_3_abschlag_duepayab
 mustang/validator/src/test/resources/ZUGFeRD-invoice_rabatte_4_abschlag_taxbasistotalamount.xml	VALID	VALID	0/1/10	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:BR-DE-8,M:I:BR-DE-9,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008
 mustang/validator/src/test/resources/attributeBasedXMP_zugferd_2p0_EN16931_Einfach.pdf	VALID	VALID	0/2/7	K:W:CII-SR-450,M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:CII-SR-450
 mustang/validator/src/test/resources/attributeBasedXMP_zugferd_2p0_EN16931_Einfach_corrected.xml	VALID	VALID	0/0/7	M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020
-mustang/validator/src/test/resources/corruptedV2PDF.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,R:E:-
+mustang/validator/src/test/resources/corruptedV2PDF.pdf	INVALID	NOT_APPLICABLE	2/0/0	M:F:-,X:E:-
 mustang/validator/src/test/resources/invalidArithmetics.xml	VALID	VALID	0/4/10	M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:I:PEPPOL-EN16931-R120,M:W:-,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/validator/src/test/resources/invalidPDF.pdf	VALID	VALID	0/3/7	M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/validator/src/test/resources/invalidSubInvoiceLineHierarchy.xml	INVALID	INVALID	2/1/0	K:E:-,M:E:BR-FXEXT-08,M:W:-
@@ -112,12 +112,12 @@ mustang/validator/src/test/resources/invalidXMP-ParseError.pdf	INVALID	NOT_APPLI
 mustang/validator/src/test/resources/invalidXMP.pdf	INVALID	NOT_APPLICABLE	2/3/10	K:I:-,M:E:-,M:E:FX-SCH-A-000556,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 mustang/validator/src/test/resources/invalidXRSchemav2.xml	INVALID	INVALID	2/1/0	K:E:-,M:E:-,M:W:-
 mustang/validator/src/test/resources/invalidXRV30.xml	INVALID	INVALID	8/1/2	K:E:BR-CO-16,K:E:BR-DE-15,K:E:PEPPOL-EN16931-R001,K:E:PEPPOL-EN16931-R020,K:I:BR-DE-TMP-32,M:E:BR-CO-16,M:E:BR-DE-15,M:E:PEPPOL-EN16931-R001,M:E:PEPPOL-EN16931-R020,M:I:BR-DE-TMP-32,M:W:-
-mustang/validator/src/test/resources/invalidXRV30_BR-DEC-23.xml	INVALID	INVALID	5/0/2	K:E:BR-DE-2,K:E:BR-DEC-23,K:I:BR-DE-TMP-32,M:E:BR-DE-2,M:E:BR-DEC-23,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
+mustang/validator/src/test/resources/invalidXRV30_BR-DEC-23.xml	INVALID	INVALID	5/0/2	K:E:BR-DE-2,K:E:BR-DEC-23,K:I:BR-DE-TMP-32,M:E:BR-DE-2,M:E:BR-DEC-23,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
 mustang/validator/src/test/resources/invalidXRechnung.pdf	INVALID	NOT_APPLICABLE	1/0/1	K:I:-,M:E:BR-DE-2
 mustang/validator/src/test/resources/invalidXRv2.xml	INVALID	INVALID	2/1/0	K:E:-,M:E:BR-DE-2,M:W:-
 mustang/validator/src/test/resources/roundingDifferenceIsInTolerance.xml	VALID	INVALID	1/1/0	K:E:-,M:W:-
 mustang/validator/src/test/resources/ubl-tc434-creditnote1.xml	VALID	VALID	0/0/0	
-mustang/validator/src/test/resources/validAvoir_FR_type380_BASICWL.pdf	VALID	NOT_APPLICABLE	0/0/2	K:I:-,R:I:UStG-14-4-6
+mustang/validator/src/test/resources/validAvoir_FR_type380_BASICWL.pdf	VALID	NOT_APPLICABLE	0/0/2	K:I:-,X:I:UStG-14-4-6
 mustang/validator/src/test/resources/validV1.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/validator/src/test/resources/validV1WithAdditionalData.pdf	VALID	NOT_APPLICABLE	0/1/1	K:I:-,M:W:-
 mustang/validator/src/test/resources/validV2.xml	VALID	VALID	0/3/9	M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R008,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
@@ -128,47 +128,47 @@ mustang/validator/src/test/resources/validXRV23.xml	VALID	INVALID	1/0/0	K:E:-
 mustang/validator/src/test/resources/validXRV30.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 mustang/validator/src/test/resources/validXRechnung.pdf	VALID	NOT_APPLICABLE	0/0/1	K:I:-
 mustang/validator/src/test/resources/validXRv2.xml	VALID	INVALID	1/1/0	K:E:-,M:W:-
-mustang/validator/src/test/resources/validZREtestZugferd.xml	INVALID	INVALID	3/13/0	K:E:-,M:E:BR-CO-26,M:W:-,M:W:BR-CO-25,M:W:BR-FXEXT-CO-32,M:W:BR-FXEXT-CO-32,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,R:E:UStG-14-4-6
-mustang/validator/src/test/resources/valid_Avoir_FR_type380_minimum_factur-x.xml	INVALID	INVALID	2/2/1	K:E:-,M:E:-,M:W:FX-SCH-R-001535,M:W:FX-SCH-R-001540,R:I:UStG-14-4-6
-mustang/validator/src/test/resources/valid_with_VAT_O.xml	INVALID	INVALID	3/3/13	K:E:BR-CO-26,M:E:BR-CO-26,M:E:BR-CO-26,M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:BR-DE-3,M:I:BR-DE-4,M:I:BR-DE-8,M:I:BR-DE-9,M:I:BR-DE-TMP-32,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:BR-CO-25,M:W:FX-SCH-R-001750,M:W:PEPPOL-EN16931-R008,R:I:UStG-14-4-6
-mustang/validator/src/test/resources/xrechnung-ubl.xml	VALID	VALID	1/1/0	M:W:-,R:E:UStG-14-4-6
+mustang/validator/src/test/resources/validZREtestZugferd.xml	INVALID	INVALID	3/13/0	K:E:-,M:E:BR-CO-26,M:W:-,M:W:BR-CO-25,M:W:BR-FXEXT-CO-32,M:W:BR-FXEXT-CO-32,M:W:FX-SCH-R-001569,M:W:FX-SCH-R-001581,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008,X:E:UStG-14-4-6
+mustang/validator/src/test/resources/valid_Avoir_FR_type380_minimum_factur-x.xml	INVALID	INVALID	2/2/1	K:E:-,M:E:-,M:W:FX-SCH-R-001535,M:W:FX-SCH-R-001540,X:I:UStG-14-4-6
+mustang/validator/src/test/resources/valid_with_VAT_O.xml	INVALID	INVALID	3/3/13	K:E:BR-CO-26,M:E:BR-CO-26,M:E:BR-CO-26,M:I:BR-DE-1,M:I:BR-DE-15,M:I:BR-DE-2,M:I:BR-DE-21,M:I:BR-DE-3,M:I:BR-DE-4,M:I:BR-DE-8,M:I:BR-DE-9,M:I:BR-DE-TMP-32,M:I:PEPPOL-EN16931-R001,M:I:PEPPOL-EN16931-R010,M:I:PEPPOL-EN16931-R020,M:W:BR-CO-25,M:W:FX-SCH-R-001750,M:W:PEPPOL-EN16931-R008,X:I:UStG-14-4-6
+mustang/validator/src/test/resources/xrechnung-ubl.xml	VALID	VALID	1/1/0	M:W:-,X:E:UStG-14-4-6
 mustang/validator/src/test/resources/zugferd_2p1_EXTENDED_PDFA-3A.pdf	VALID	NOT_APPLICABLE	0/2/1	K:I:-,M:W:PEPPOL-EN16931-R008,M:W:PEPPOL-EN16931-R008
 xrechnung-testsuite/src/test/business-cases/extension/04.01a-INVOICE_ubl.xml	VALID	VALID	0/2/0	K:W:UBL-CR-646,M:W:UBL-CR-646
 xrechnung-testsuite/src/test/business-cases/extension/04.02a-INVOICE_ubl.xml	VALID	VALID	0/2/0	K:W:UBL-CR-646,M:W:UBL-CR-646
 xrechnung-testsuite/src/test/business-cases/extension/04.03a-INVOICE_ubl.xml	VALID	VALID	0/2/0	K:W:UBL-CR-646,M:W:UBL-CR-646
-xrechnung-testsuite/src/test/business-cases/extension/04.04a-INVOICE_ubl.xml	VALID	VALID	1/2/2	K:I:BR-DE-TMP-32,K:W:UBL-CR-646,M:I:BR-DE-TMP-32,M:W:UBL-CR-646,R:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/extension/04.04a-INVOICE_ubl.xml	VALID	VALID	1/2/2	K:I:BR-DE-TMP-32,K:W:UBL-CR-646,M:I:BR-DE-TMP-32,M:W:UBL-CR-646,X:E:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/extension/04.05a-INVOICE_uncefact.xml	INVALID	VALID	8/0/0	K:E:BR-CL-10,K:E:BR-CL-10,K:E:BR-CL-10,K:E:BR-CL-21,M:E:BR-CL-10,M:E:BR-CL-10,M:E:BR-CL-10,M:E:BR-CL-21
 xrechnung-testsuite/src/test/business-cases/extension/05.01a-INVOICE_ubl.xml	INVALID	VALID	2/3/2	K:E:BR-CO-16,K:I:BR-DE-TMP-32,K:W:UBL-CR-470,M:E:BR-CO-16,M:I:BR-DE-TMP-32,M:W:-,M:W:UBL-CR-470
 xrechnung-testsuite/src/test/business-cases/standard/01.01a-INVOICE_ubl.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 xrechnung-testsuite/src/test/business-cases/standard/01.01a-INVOICE_uncefact.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 xrechnung-testsuite/src/test/business-cases/standard/01.02a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.02a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
-xrechnung-testsuite/src/test/business-cases/standard/01.03a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.03a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.04a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.04a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.03a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.03a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.04a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.04a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/standard/01.05a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.05a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.06a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.06a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.07a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.07a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
-xrechnung-testsuite/src/test/business-cases/standard/01.08a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.08a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.09a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.09a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.10a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.10a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.11a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.11a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.12a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.12a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.13a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.13a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.08a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.08a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.09a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.09a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.10a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.10a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.11a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.11a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.12a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.12a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.13a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.13a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/standard/01.14a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/01.14a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
-xrechnung-testsuite/src/test/business-cases/standard/01.15a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/01.15a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.15a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/01.15a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/standard/01.17a-INVOICE_ubl.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 xrechnung-testsuite/src/test/business-cases/standard/01.17a-INVOICE_uncefact.xml	VALID	VALID	0/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32
 xrechnung-testsuite/src/test/business-cases/standard/01.18a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
@@ -187,16 +187,16 @@ xrechnung-testsuite/src/test/business-cases/standard/02.03a-INVOICE_ubl.xml	VALI
 xrechnung-testsuite/src/test/business-cases/standard/02.03a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/02.04a-INVOICE_ubl.xml	VALID	VALID	0/0/0	
 xrechnung-testsuite/src/test/business-cases/standard/02.04a-INVOICE_uncefact.xml	VALID	VALID	0/0/0	
-xrechnung-testsuite/src/test/business-cases/standard/02.05a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/02.05a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/02.06a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/02.06a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/02.05a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/02.05a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/02.06a-INVOICE_ubl.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/02.06a-INVOICE_uncefact.xml	VALID	VALID	0/0/3	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:I:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/standard/03.01a-INVOICE_ubl.xml	VALID	VALID	0/1/0	M:W:-
 xrechnung-testsuite/src/test/business-cases/standard/03.01a-INVOICE_uncefact.xml	VALID	VALID	0/1/0	M:W:-
-xrechnung-testsuite/src/test/business-cases/standard/03.02a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/03.02a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/03.03a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
-xrechnung-testsuite/src/test/business-cases/standard/03.03a-INVOICE_uncefact.xml	VALID	VALID	1/1/2	K:I:BR-DE-TMP-32,K:W:CII-SR-475,M:I:BR-DE-TMP-32,R:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/03.02a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/03.02a-INVOICE_uncefact.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/03.03a-INVOICE_ubl.xml	VALID	VALID	1/0/2	K:I:BR-DE-TMP-32,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
+xrechnung-testsuite/src/test/business-cases/standard/03.03a-INVOICE_uncefact.xml	VALID	VALID	1/1/2	K:I:BR-DE-TMP-32,K:W:CII-SR-475,M:I:BR-DE-TMP-32,X:E:UStG-14-4-6
 xrechnung-testsuite/src/test/business-cases/standard/03.04a-INVOICE_ubl.xml	VALID	VALID	0/1/0	M:W:-
 xrechnung-testsuite/src/test/business-cases/standard/03.04a-INVOICE_uncefact.xml	VALID	VALID	0/1/0	M:W:-
 xrechnung-testsuite/src/test/business-cases/standard/03.05a-INVOICE_ubl.xml	VALID	VALID	0/1/0	M:W:-

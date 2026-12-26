@@ -74,7 +74,7 @@ HTML-Generator und lesen die Vorschau-PDFs wieder mit PDFBox ein.
 
 ## Lokale Artefakte
 
-- App-Bundle: `dist/macos/Rechnungslupe.app`.
+- App-Bundle: `dist/macos/XBefund.app`.
 - Maven-Protokoll: `target/batch-build.log`.
 - Abschließender Bundle-Build: `target/batch-package.log`.
 - Regression: `target/batch-regression.log` und `target/macos-regression-results.tsv`.
@@ -116,15 +116,15 @@ Windows-Paketierung, keine Signierung/Notarisierung und keine DMG-/PKG-Erstellun
 
 ## Geänderte Dateien dieses Auftrags
 
-- `src/main/java/de/rechnungslupe/ui/MainWindow.java`: Mehrfachauswahl, Aktionen, Ordnerdialog,
+- `src/main/java/de/xbefund/ui/MainWindow.java`: Mehrfachauswahl, Aktionen, Ordnerdialog,
   Hintergrundlauf und Zusammenfassung; Einzel-Ausgabe verwendet den fokussierten Eintrag.
-- `src/main/java/de/rechnungslupe/report/BatchExport.java`: vorhandene Generatoren orchestrieren,
+- `src/main/java/de/xbefund/report/BatchExport.java`: vorhandene Generatoren orchestrieren,
   Dateinamen reservieren/bereinigen und Ergebnisse je Rechnung sammeln.
-- `src/main/java/de/rechnungslupe/ui/BatchExportRequest.java`: Auswahl und Ordnerwahl voneinander trennen.
-- `src/main/java/de/rechnungslupe/ui/InvoiceSelection.java`: gemeinsame Auswahl-/Fokusregeln.
-- `src/test/java/de/rechnungslupe/report/BatchExportTest.java`: Ausgabe, Namen und Fehlerisolation.
-- `src/test/java/de/rechnungslupe/report/BatchExportIntegrationTest.java`: vier reale Eingabeformate.
-- `src/test/java/de/rechnungslupe/ui/BatchExportSelectionTest.java`: Mehrfach-/Gesamtauswahl und Abbruch.
+- `src/main/java/de/xbefund/ui/BatchExportRequest.java`: Auswahl und Ordnerwahl voneinander trennen.
+- `src/main/java/de/xbefund/ui/InvoiceSelection.java`: gemeinsame Auswahl-/Fokusregeln.
+- `src/test/java/de/xbefund/report/BatchExportTest.java`: Ausgabe, Namen und Fehlerisolation.
+- `src/test/java/de/xbefund/report/BatchExportIntegrationTest.java`: vier reale Eingabeformate.
+- `src/test/java/de/xbefund/ui/BatchExportSelectionTest.java`: Mehrfach-/Gesamtauswahl und Abbruch.
 - `README.md`, `docs/batch-export.md`: Nutzung und Prüfergebnisse.
 
 Andere bereits zuvor vorhandene Änderungen im Arbeitsstand wurden erhalten. Windows wurde

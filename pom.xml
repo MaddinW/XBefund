@@ -4,11 +4,25 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>de.rechnungslupe</groupId>
-  <artifactId>rechnungslupe</artifactId>
-  <version>1.2.0</version>
+  <groupId>de.xbefund</groupId>
+  <artifactId>xbefund</artifactId>
+  <version>1.3.0</version>
   <packaging>jar</packaging>
-  <name>Rechnungslupe</name>
+  <name>XBefund</name>
+  <description>Der Röntgenblick für E-Rechnungen: XRechnung und ZUGFeRD offline prüfen, Fehler direkt im XML finden.</description>
+  <url>https://github.com/MaddinW/XBefund</url>
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Martin Weber</name>
+      <url>https://github.com/MaddinW</url>
+    </developer>
+  </developers>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
@@ -36,7 +50,7 @@
   </dependencies>
 
   <build>
-    <finalName>rechnungslupe</finalName>
+    <finalName>xbefund</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

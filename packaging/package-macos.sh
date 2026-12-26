@@ -23,8 +23,8 @@ if ! [[ "$JAVA_SETTINGS" =~ os.arch[[:space:]]*=[[:space:]]*aarch64 ]]; then
 fi
 
 DEST="${MAC_DEST:-$ROOT/dist/macos}"
-if [[ -e "$DEST/Rechnungslupe.app" ]]; then
-    echo "Ziel existiert bereits: $DEST/Rechnungslupe.app (vor Neubau verschieben)." >&2
+if [[ -e "$DEST/XBefund.app" ]]; then
+    echo "Ziel existiert bereits: $DEST/XBefund.app (vor Neubau verschieben)." >&2
     exit 1
 fi
 mkdir -p "$ROOT/build/macos" "$DEST"
@@ -42,7 +42,7 @@ if ! [[ "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]; then
     echo 'Die POM-Version muss für jpackage MAJOR.MINOR.PATCH mit MAJOR > 0 sein.' >&2
     exit 1
 fi
-cp "$ROOT/target/rechnungslupe.jar" "$INPUT/rechnungslupe.jar"
+cp "$ROOT/target/xbefund.jar" "$INPUT/xbefund.jar"
 cp "$ROOT"/target/lib/*.jar "$INPUT/"
 
 echo '2/4 ARM64-Runtime mit jlink'
@@ -52,22 +52,23 @@ MODULES='java.base,java.compiler,java.desktop,java.logging,java.management,java.
     --no-header-files --no-man-pages --compress zip-6 --output "$BUILD/runtime"
 
 echo '3/4 Lokales .app-Bundle mit jpackage'
-"$JAVA_HOME/bin/jpackage" --type app-image --name Rechnungslupe --dest "$DEST" \
-    --input "$INPUT" --main-jar rechnungslupe.jar --main-class de.rechnungslupe.Main \
-    --runtime-image "$BUILD/runtime" --app-version "$VERSION" --vendor Rechnungslupe \
-    --mac-package-identifier de.rechnungslupe.app \
-    --java-options '-Drechnungslupe.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
+"$JAVA_HOME/bin/jpackage" --type app-image --name XBefund --dest "$DEST" \
+    --input "$INPUT" --main-jar xbefund.jar --main-class de.xbefund.Main \
+    --runtime-image "$BUILD/runtime" --app-version "$VERSION" --vendor XBefund \
+    --mac-package-identifier de.xbefund.app \
+    --java-options '-Dxbefund.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
 
 echo '4/4 Bundle-Inhalt prüfen'
-APP="$DEST/Rechnungslupe.app/Contents"
+APP="$DEST/XBefund.app/Contents"
 # Erst nach jpackage kopieren: Sonst nimmt jpackage auch das KoSIT-JAR in den
 # Haupt-Classpath auf und hebt die beabsichtigte XML-/Saxon-Prozessisolation auf.
 mkdir -p "$APP/app/libs" "$APP/app/config"
 cp "$ROOT/libs/kosit-validator-standalone.jar" "$APP/app/libs/"
 cp -R "$ROOT/config/xrechnung" "$APP/app/config/"
-mkdir -p "$APP/Resources/licenses"
-cp "$ROOT/src/main/resources/fonts/OFL.txt" "$APP/Resources/licenses/NotoSans-OFL.txt"
+cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$ROOT/THIRD-PARTY-NOTICES.md" "$APP/app/"
+cp -R "$ROOT/licenses" "$APP/app/"
+cp "$ROOT/src/main/resources/fonts/OFL.txt" "$APP/app/licenses/NotoSans-OFL.txt"
 test -x "$APP/runtime/Contents/Home/bin/java"
 test -f "$APP/app/libs/kosit-validator-standalone.jar"
 test -f "$APP/app/config/xrechnung/scenarios.xml"
-echo "Fertig: $DEST/Rechnungslupe.app"
+echo "Fertig: $DEST/XBefund.app"

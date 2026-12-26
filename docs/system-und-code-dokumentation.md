@@ -1,7 +1,7 @@
-# Rechnungslupe – interne System- und Code-Dokumentation
+# XBefund – interne System- und Code-Dokumentation
 
-Stand: Version 1.2.0 (POM, Tag `v1.2.0`) vom 12.12.2026.
-Zielgruppe: Entwicklerinnen und Entwickler, die Rechnungslupe warten, erweitern oder ausliefern.
+Stand: Version 1.3.0 (POM) vom 26.12.2026. Bis Version 1.2.0 hieß das Programm „Rechnungslupe“.
+Zielgruppe: Entwicklerinnen und Entwickler, die XBefund warten, erweitern oder ausliefern.
 Anwenderhinweise stehen in der [README](../README.md); diese Datei beschreibt, **wie das System gebaut ist und warum**.
 
 Ergänzende Dokumente:
@@ -33,7 +33,7 @@ Ergänzende Dokumente:
 
 ## 1. Zweck und Abgrenzung
 
-Rechnungslupe ist ein **Offline-Desktopwerkzeug für den Support**, mit dem E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) genau untersucht werden. Es leistet drei Dinge:
+XBefund ist ein **Offline-Desktopwerkzeug für den Support**, mit dem E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) genau untersucht werden. Es leistet drei Dinge:
 
 | Funktion | Kern | Ergebnis |
 |---|---|---|
@@ -45,7 +45,7 @@ Bewusste Grenzen:
 
 - **Kein Netzzugriff außer auf Knopfdruck** („Nach Updates suchen“, nur Versionsabfragen – siehe [12](#12-sicherheit-und-datenschutz)).
 - Die Vorschau-PDF ist eine **Datenvorschau aus dem XML**, kein Original-Rechnungsdokument (steht auch im Fußtext jeder erzeugten PDF).
-- Rechnungslupe **verändert keine Rechnungen** und führt keine Dateien aus, die in Rechnungen eingebettet sind.
+- XBefund **verändert keine Rechnungen** und führt keine Dateien aus, die in Rechnungen eingebettet sind.
 - Es gibt keine Persistenz (keine Einstellungen, keine Datenbank). Der Zustand lebt nur in der laufenden Sitzung.
 
 ---
@@ -56,7 +56,7 @@ Bewusste Grenzen:
 |---|---|---|
 | Sprache / Java | Java 21 (`maven.compiler.release=21`), Records, `sealed`, Switch-Ausdrücke | [pom.xml](../pom.xml) |
 | Oberfläche | Swing (System-Look-and-Feel), kein Framework | `ui/` |
-| Build | Maven 3.9.x; JAR heißt versionsneutral `target/rechnungslupe.jar`, Abhängigkeiten werden nach `target/lib` kopiert (`maven-dependency-plugin`, Phase `package`) | [pom.xml](../pom.xml) |
+| Build | Maven 3.9.x; JAR heißt versionsneutral `target/xbefund.jar`, Abhängigkeiten werden nach `target/lib` kopiert (`maven-dependency-plugin`, Phase `package`) | [pom.xml](../pom.xml) |
 | Tests | JUnit Jupiter 5.11.4 | [pom.xml](../pom.xml) |
 | Prüfung 1 | **Mustang Validator** 2.27.0 (`org.mustangproject:validator`, bringt u. a. veraPDF, PDFBox, Saxon-HE, ph-schematron mit) – **als Bibliothek im Prozess** | `<mustang.version>` |
 | Prüfung 2 | **KoSIT-Validator** (Standalone-JAR, Version wird aus dem JAR gelesen) mit der **XRechnung-Prüfkonfiguration** – **als eigener Prozess** | `libs/`, `config/xrechnung/` |
@@ -76,7 +76,7 @@ Direkte Abhängigkeiten im POM sind nur Mustang, `slf4j-nop` und JUnit. Alles We
 
 ```mermaid
 flowchart LR
-    subgraph JVM["Rechnungslupe (ein Java-Prozess)"]
+    subgraph JVM["XBefund (ein Java-Prozess)"]
         UI["ui.MainWindow<br/>(Swing, EDT)"]
         W["Worker-Thread 'pruefung'<br/>(Einzel-Thread)"]
         IV["engine.InvoiceValidator"]
@@ -107,7 +107,7 @@ flowchart LR
 ### 3.2 Paketstruktur
 
 ```
-de.rechnungslupe
+de.xbefund
 ├── Main, AppInfo, AppPaths     Einstieg, Versionsermittlung, Pfade
 ├── engine/                     Prüfung (Mustang, KoSIT, Zusammenführung)
 ├── model/                      Ergebnis-Datentypen (Records/Enums)
@@ -129,24 +129,26 @@ de.rechnungslupe
 | `regression/baseline.tsv` | Referenzergebnisse des Regressionstests (206 Dateien) | ja |
 | `packaging/` | Skripte für Auslieferung, Update, Regression, Beispiele | ja |
 | `docs/` | diese Dokumentation | ja |
+| `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`, `licenses/` | eigene Lizenz (Apache-2.0), Komponenten Dritter und ihre Lizenztexte; bei neuen Abhängigkeiten nachführen | ja |
 | `tools/` | portables JDK 21 und Maven (`tools/jdk`, `tools/maven`; macOS: `tools/jdk-mac`, `tools/maven-mac`, `tools/m2`) | **nein** |
 | `samples/` | Beispielrechnungen aus `mustangproject` und `xrechnung-testsuite` (fester Commit) | **nein** |
 | `target/`, `build/`, `dist/`, `out/` | Build-Ergebnisse | nein |
 | `backup/` | Sicherungen vor Updates (`packaging/update.ps1`) | nein |
 
-**Ausgeliefert (Windows `dist\Rechnungslupe\`, macOS `Rechnungslupe.app/Contents/`)**
+**Ausgeliefert (Windows `dist\XBefund\`, macOS `XBefund.app/Contents/`)**
 
 ```
-Rechnungslupe.exe  bzw. MacOS/Rechnungslupe     Launcher (jpackage)
+XBefund.exe  bzw. MacOS/XBefund     Launcher (jpackage)
 runtime/                                         jlink-Runtime inkl. bin/java (wird auch für KoSIT benutzt)
 app/
-├── rechnungslupe.jar + alle Abhängigkeits-JARs  Haupt-Classpath
+├── xbefund.jar + alle Abhängigkeits-JARs  Haupt-Classpath
 ├── libs/kosit-validator-standalone.jar          erst nach jpackage kopiert
 ├── config/xrechnung/                            Prüfkonfiguration inkl. scenarios.xml
-└── licenses/NotoSans-OFL.txt                    (macOS: Contents/Resources/licenses/)
+├── LICENSE, NOTICE, THIRD-PARTY-NOTICES.md      eigene Lizenz und Komponentenliste
+└── licenses/                                    Lizenztexte inkl. NotoSans-OFL.txt
 ```
 
-Der Launcher setzt `-Drechnungslupe.home=$APPDIR` (= `app/`), damit `libs/` und `config/` unabhängig vom Arbeitsverzeichnis gefunden werden.
+Der Launcher setzt `-Dxbefund.home=$APPDIR` (= `app/`), damit `libs/` und `config/` unabhängig vom Arbeitsverzeichnis gefunden werden.
 
 ### 3.4 Prozess- und Thread-Modell
 
@@ -175,7 +177,7 @@ sequenceDiagram
 
     U->>W: addFiles → submit(run(entry))
     W->>V: validate(Datei)
-    V->>V: Temp-Verzeichnis 'rechnungslupe-…' anlegen
+    V->>V: Temp-Verzeichnis 'xbefund-…' anlegen
     V->>M: validate(Datei)  [PDF oder XML]
     M-->>V: Outcome (Urteil, Format, Profil, Befunde, Bericht-XML)
     alt PDF
@@ -194,15 +196,16 @@ sequenceDiagram
     W->>U: invokeLater(Liste neu zeichnen, ggf. show(entry))
 ```
 
-Schritte in [InvoiceValidator.validate](../src/main/java/de/rechnungslupe/engine/InvoiceValidator.java):
+Schritte in [InvoiceValidator.validate](../src/main/java/de/xbefund/engine/InvoiceValidator.java):
 
-1. **Mustang** prüft *immer* die Originaldatei (PDF/A-3, ZUGFeRD/Factur-X, XML-Regeln). Wirft Mustang eine `RuntimeException`, entsteht ein `FATAL`-Befund der Quelle `RECHNUNGSLUPE` und das Mustang-Urteil ist `INVALID`.
+1. **Mustang** prüft *immer* die Originaldatei (PDF/A-3, ZUGFeRD/Factur-X, XML-Regeln). Wirft Mustang eine `RuntimeException`, entsteht ein `FATAL`-Befund der Quelle `XBEFUND` und das Mustang-Urteil ist `INVALID`.
 2. **XML ermitteln:** bei PDF wird das eingebettete XML herausgezogen (fehlt es, entsteht ein `ERROR`-Befund, KoSIT bleibt `NOT_APPLICABLE`); bei XML-Dateien ist die Datei selbst das XML.
 3. **KoSIT** prüft das XML. Passt kein KoSIT-Szenario zum Dokument:
    - bei PDF: `INFO`-Befund, KoSIT-Urteil `NOT_APPLICABLE` (typisch für ZUGFeRD-Profile MINIMUM/BASIC WL/EXTENDED);
-   - bei reinem XML: `ERROR`-Befund, KoSIT-Urteil `INVALID`.
-   Ein Start- oder Aufruffehler von KoSIT ergibt einen `FATAL`-Befund (`RECHNUNGSLUPE`) und `INVALID`.
-4. **Eigene Regeln:** [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) prüft das XML auf ein Leistungsdatum (siehe [6.7](#67-eigene-regeln-leistungsdatum)). Die Befunde haben die Quelle `RECHNUNGSLUPE` und den Bereich `ustg`.
+   - bei Peppol BIS Billing (erkannt an BT-24, [`PeppolCheck`](../src/main/java/de/xbefund/engine/PeppolCheck.java)): `INFO`-Befund `PEPPOL-NICHT-GEPRUEFT` der Quelle `XBEFUND`, KoSIT-Urteil `NOT_APPLICABLE`;
+   - bei sonstigem reinem XML: `ERROR`-Befund, KoSIT-Urteil `INVALID`.
+   Ein Start- oder Aufruffehler von KoSIT ergibt einen `FATAL`-Befund (`XBEFUND`) und `INVALID`.
+4. **Eigene Regeln:** [`ServiceDateCheck`](../src/main/java/de/xbefund/engine/ServiceDateCheck.java) prüft das XML auf ein Leistungsdatum (siehe [6.7](#67-eigene-regeln-leistungsdatum)). Die Befunde haben die Quelle `XBEFUND` und den Bereich `ustg`.
 5. **Gesamturteil:** `valid = (mustang != INVALID) && (kosit != INVALID)`. `NOT_APPLICABLE` zählt also nicht gegen die Rechnung. Befunde der eigenen Regeln (`ServiceDateCheck`) gehen bewusst **nicht** in das Urteil ein.
 6. **Formatbeschreibung:** „PDF mit eingebettetem XML (<Syntax>)“, „PDF ohne Rechnungs-XML“, die von Mustang erkannte Syntax, „XML“ oder „kein lesbares XML“ (kein Wurzelelement lesbar).
 
@@ -216,9 +219,9 @@ Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859�
 
 | Klasse | Aufgabe |
 |---|---|
-| [`Main`](../src/main/java/de/rechnungslupe/Main.java) | Einstieg. Verteilt auf GUI, `--cli`, `--versions`, `--updates`, `--pdf` (siehe [8](#8-start-kommandozeile-und-systemeigenschaften)). Setzt `java.net.useSystemProxies=true` (Standard) vor jeder Netznutzung. |
-| [`AppPaths`](../src/main/java/de/rechnungslupe/AppPaths.java) | Pfade zu KoSIT-JAR, `config/xrechnung`, `scenarios.xml` und zur laufenden `java`-Executable (`java.home`). Basis ist `-Drechnungslupe.home`, sonst das Arbeitsverzeichnis. `checkInstallation()` liefert eine Fehlermeldung, wenn JAR oder Szenarien fehlen. |
-| [`AppInfo`](../src/main/java/de/rechnungslupe/AppInfo.java) | Liest Versionen **aus den eingesetzten Dateien**: App (`pom.properties` im JAR, sonst `dev`), Mustang (`pom.properties` der Bibliothek), KoSIT (`app-info.properties` im KoSIT-JAR), Prüfkonfiguration und die beiden Schematron-Versionen (aus `<name>`, `<date>`, `<description>` in `scenarios.xml` per Regex). Nicht lesbar → `unbekannt`. |
+| [`Main`](../src/main/java/de/xbefund/Main.java) | Einstieg. Verteilt auf GUI, `--cli`, `--versions`, `--updates`, `--pdf` (siehe [8](#8-start-kommandozeile-und-systemeigenschaften)). Setzt `java.net.useSystemProxies=true` (Standard) vor jeder Netznutzung. |
+| [`AppPaths`](../src/main/java/de/xbefund/AppPaths.java) | Pfade zu KoSIT-JAR, `config/xrechnung`, `scenarios.xml` und zur laufenden `java`-Executable (`java.home`). Basis ist `-Dxbefund.home`, sonst das Arbeitsverzeichnis. `checkInstallation()` liefert eine Fehlermeldung, wenn JAR oder Szenarien fehlen. |
+| [`AppInfo`](../src/main/java/de/xbefund/AppInfo.java) | Liest Versionen **aus den eingesetzten Dateien**: App (`pom.properties` im JAR, sonst `dev`), Mustang (`pom.properties` der Bibliothek), KoSIT (`app-info.properties` im KoSIT-JAR), Prüfkonfiguration und die beiden Schematron-Versionen (aus `<name>`, `<date>`, `<description>` in `scenarios.xml` per Regex). Nicht lesbar → `unbekannt`. |
 
 ### 5.2 `model` – Ergebnisobjekte
 
@@ -226,7 +229,7 @@ Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859�
 |---|---|
 | `Finding` (Record) | `source`, `severity`, `ruleId`, `message`, `location`, `area`; `null` wird zu `""` normalisiert |
 | `Severity` | `INFO < WARNING < ERROR < FATAL` (Reihenfolge = Sortierung in der UI); `isError()` = ERROR oder FATAL |
-| `Source` | `MUSTANG`, `KOSIT`, `RECHNUNGSLUPE` (technische Befunde der Anwendung selbst) mit deutschem Label |
+| `Source` | `MUSTANG`, `KOSIT`, `XBEFUND` (technische Befunde der Anwendung selbst) mit deutschem Label |
 | `Verdict` | `VALID`, `INVALID`, `NOT_APPLICABLE` |
 | `ValidationResult` (Record) | Datei, Format, Profil, Gesamturteil, Urteile beider Prüfer, Befundliste, Pfad des extrahierten XML, Pfad des KoSIT-Berichts, Mustang-Bericht (XML-String); `count(Severity)` |
 
@@ -234,46 +237,46 @@ Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859�
 
 | Klasse | Aufgabe |
 |---|---|
-| [`InvoiceValidator`](../src/main/java/de/rechnungslupe/engine/InvoiceValidator.java) | Orchestrierung (siehe [4](#4-ablauf-einer-prüfung)). Besitzt je Instanz eine `MustangEngine` und eine `KositEngine`. Legt pro Prüfung ein Temp-Verzeichnis `rechnungslupe-*` an und löscht alle per Shutdown-Hook. PDF-Erkennung: Endung `.pdf` **oder** Magic `%PDF-`. |
-| [`MustangEngine`](../src/main/java/de/rechnungslupe/engine/MustangEngine.java) | Ruft `ZUGFeRDValidator.validate(pfad)` auf, übersetzt `ValidationResultItem` in `Finding` (`ESeverity`: notice→INFO, warning→WARNING, error→ERROR, fatal/exception→FATAL). `cleanMessage` entfernt das Regel-Präfix `[…]-` und den Anhang `[ID …] from …xslt)`; interne Mustang-Fehlermeldungen („Cannot invoke…“) werden erklärt. `cleanLocation` macht aus `/*:Name[namespace-uri()='…'][1]` ein lesbares `/Name[1]`. |
-| [`KositEngine`](../src/main/java/de/rechnungslupe/engine/KositEngine.java) | Prüft über den Dauerbetrieb-Dienst; fällt auf einen Einzelaufruf (`java -jar kosit… -s … -r … -o outDir datei`) zurück, wenn der Dienst nicht startet oder antwortet. Nach `MAX_DAEMON_FAILURES = 2` Fehlern wird der Dienst für die Sitzung nicht mehr versucht. `parse()` liest den KoSIT-Bericht (Namespace `http://www.xoev.de/de/validator/varl/1`): `scenarioMatched`, `assessment/accept` (= akzeptiert), je `validationStepResult/message` ein `Finding` (`val-xsd*` → Bereich „XSD“, `val-sch*` → „Schematron“); Meldungstext ohne `[Regel]`-Präfix, Fundstelle ohne `Q{namespace}`. KoSIT-Level `error`→ERROR, `warning`→WARNING, sonst INFO. |
-| [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) | Eigene Prüfung des Leistungsdatums (§ 14 Abs. 4 Nr. 6 UStG), siehe [6.7](#67-eigene-regeln-leistungsdatum). Statisch, ohne Zustand und ohne zusätzliche Abhängigkeit (JDK-DOM und -XPath). |
-| [`KositDaemon`](../src/main/java/de/rechnungslupe/engine/KositDaemon.java) | Hält den KoSIT-Validator als Kindprozess (siehe [6.2](#62-kosit-im-dauerbetrieb)). |
+| [`InvoiceValidator`](../src/main/java/de/xbefund/engine/InvoiceValidator.java) | Orchestrierung (siehe [4](#4-ablauf-einer-prüfung)). Besitzt je Instanz eine `MustangEngine` und eine `KositEngine`. Legt pro Prüfung ein Temp-Verzeichnis `xbefund-*` an und löscht alle per Shutdown-Hook. PDF-Erkennung: Endung `.pdf` **oder** Magic `%PDF-`. |
+| [`MustangEngine`](../src/main/java/de/xbefund/engine/MustangEngine.java) | Ruft `ZUGFeRDValidator.validate(pfad)` auf, übersetzt `ValidationResultItem` in `Finding` (`ESeverity`: notice→INFO, warning→WARNING, error→ERROR, fatal/exception→FATAL). `cleanMessage` entfernt das Regel-Präfix `[…]-` und den Anhang `[ID …] from …xslt)`; interne Mustang-Fehlermeldungen („Cannot invoke…“) werden erklärt. `cleanLocation` macht aus `/*:Name[namespace-uri()='…'][1]` ein lesbares `/Name[1]`. |
+| [`KositEngine`](../src/main/java/de/xbefund/engine/KositEngine.java) | Prüft über den Dauerbetrieb-Dienst; fällt auf einen Einzelaufruf (`java -jar kosit… -s … -r … -o outDir datei`) zurück, wenn der Dienst nicht startet oder antwortet. Nach `MAX_DAEMON_FAILURES = 2` Fehlern wird der Dienst für die Sitzung nicht mehr versucht. `parse()` liest den KoSIT-Bericht (Namespace `http://www.xoev.de/de/validator/varl/1`): `scenarioMatched`, `assessment/accept` (= akzeptiert), je `validationStepResult/message` ein `Finding` (`val-xsd*` → Bereich „XSD“, `val-sch*` → „Schematron“); Meldungstext ohne `[Regel]`-Präfix, Fundstelle ohne `Q{namespace}`. KoSIT-Level `error`→ERROR, `warning`→WARNING, sonst INFO. |
+| [`ServiceDateCheck`](../src/main/java/de/xbefund/engine/ServiceDateCheck.java) | Eigene Prüfung des Leistungsdatums (§ 14 Abs. 4 Nr. 6 UStG), siehe [6.7](#67-eigene-regeln-leistungsdatum). Statisch, ohne Zustand und ohne zusätzliche Abhängigkeit (JDK-DOM und -XPath). |
+| [`KositDaemon`](../src/main/java/de/xbefund/engine/KositDaemon.java) | Hält den KoSIT-Validator als Kindprozess (siehe [6.2](#62-kosit-im-dauerbetrieb)). |
 
 ### 5.4 `preview` – Rechnungsvorschau
 
 | Klasse | Aufgabe |
 |---|---|
-| [`InvoiceSource`](../src/main/java/de/rechnungslupe/preview/InvoiceSource.java) | Rechnungs-XML als Bytes: XML-Datei direkt, bei `%PDF-`-Magic das eingebettete XML via `ZUGFeRDImporter`. |
-| [`InvoiceParser`](../src/main/java/de/rechnungslupe/preview/InvoiceParser.java) | Erkennt Syntax am Wurzelelement + Namespace (UBL `Invoice`/`CreditNote`, CII `CrossIndustryInvoice`), wählt die Spezifikationen und baut die `InvoiceView`. Enthält Wertetabellen (Rechnungstyp, USt-Kategorie, Zahlungsart) und die Datumsformatierung. Wirft `UnsupportedInvoiceException` für nicht wohlgeformtes XML oder fremde Dokumente. |
-| [`Spec`](../src/main/java/de/rechnungslupe/preview/Spec.java) | Deklarative Beschreibung eines Abschnitts: BG-Nummer, Titel, Kontext-XPath, Felder (`F`: BT, Bezeichnung, relativer XPath, `Kind`, `required`/`show`/`right`), optional Detailfelder und `always`. |
-| [`UblMapping`](../src/main/java/de/rechnungslupe/preview/UblMapping.java), [`CiiMapping`](../src/main/java/de/rechnungslupe/preview/CiiMapping.java) | Die eigentliche **BT/BG → XPath-Zuordnung** je Syntax (siehe [6.3](#63-rechnungsvorschau-mapping-und-auswertung)). |
-| [`InvoiceView`](../src/main/java/de/rechnungslupe/preview/InvoiceView.java) | Syntax-unabhängiges Ergebnis: `syntax`, `number` (BT-1), `kind` (BT-3), `currency` (BT-5), `blocks` (`sealed Block` = `FieldBlock` oder `TableBlock`). `missingMandatory()` sammelt fehlende Pflichtangaben. |
-| [`PreviewHtml`](../src/main/java/de/rechnungslupe/preview/PreviewHtml.java) | HTML für das Swing-Textfeld (`HTMLEditorKit`, nur HTML 3.2 + wenige CSS-Regeln, `STYLESHEET`). |
-| [`PreviewPdf`](../src/main/java/de/rechnungslupe/preview/PreviewPdf.java) | A4-PDF per XSL-FO und Apache FOP. Schrift Noto Sans (Regular/Bold) wird als Classpath-Ressource gelesen und als Subset eingebettet. Bei Fehlern wird die unvollständige Zieldatei gelöscht. |
-| [`Attachments`](../src/main/java/de/rechnungslupe/preview/Attachments.java) | Eingebettete Anhänge (BT-125) aus UBL (`EmbeddedDocumentBinaryObject`) und CII (`AttachmentBinaryObject`); Base64-Dekodierung strikt (Zeilenumbrüche erlaubt). Typerkennung **anhand der Kopfbytes** (PDF, PNG, JPEG, GIF), nicht anhand des deklarierten MIME-Typs. `safeFilename()` bereinigt Namen aus der Rechnung. |
+| [`InvoiceSource`](../src/main/java/de/xbefund/preview/InvoiceSource.java) | Rechnungs-XML als Bytes: XML-Datei direkt, bei `%PDF-`-Magic das eingebettete XML via `ZUGFeRDImporter`. |
+| [`InvoiceParser`](../src/main/java/de/xbefund/preview/InvoiceParser.java) | Erkennt Syntax am Wurzelelement + Namespace (UBL `Invoice`/`CreditNote`, CII `CrossIndustryInvoice`), wählt die Spezifikationen und baut die `InvoiceView`. Enthält Wertetabellen (Rechnungstyp, USt-Kategorie, Zahlungsart) und die Datumsformatierung. Wirft `UnsupportedInvoiceException` für nicht wohlgeformtes XML oder fremde Dokumente. |
+| [`Spec`](../src/main/java/de/xbefund/preview/Spec.java) | Deklarative Beschreibung eines Abschnitts: BG-Nummer, Titel, Kontext-XPath, Felder (`F`: BT, Bezeichnung, relativer XPath, `Kind`, `required`/`show`/`right`), optional Detailfelder und `always`. |
+| [`UblMapping`](../src/main/java/de/xbefund/preview/UblMapping.java), [`CiiMapping`](../src/main/java/de/xbefund/preview/CiiMapping.java) | Die eigentliche **BT/BG → XPath-Zuordnung** je Syntax (siehe [6.3](#63-rechnungsvorschau-mapping-und-auswertung)). |
+| [`InvoiceView`](../src/main/java/de/xbefund/preview/InvoiceView.java) | Syntax-unabhängiges Ergebnis: `syntax`, `number` (BT-1), `kind` (BT-3), `currency` (BT-5), `blocks` (`sealed Block` = `FieldBlock` oder `TableBlock`). `missingMandatory()` sammelt fehlende Pflichtangaben. |
+| [`PreviewHtml`](../src/main/java/de/xbefund/preview/PreviewHtml.java) | HTML für das Swing-Textfeld (`HTMLEditorKit`, nur HTML 3.2 + wenige CSS-Regeln, `STYLESHEET`). |
+| [`PreviewPdf`](../src/main/java/de/xbefund/preview/PreviewPdf.java) | A4-PDF per XSL-FO und Apache FOP. Schrift Noto Sans (Regular/Bold) wird als Classpath-Ressource gelesen und als Subset eingebettet. Bei Fehlern wird die unvollständige Zieldatei gelöscht. |
+| [`Attachments`](../src/main/java/de/xbefund/preview/Attachments.java) | Eingebettete Anhänge (BT-125) aus UBL (`EmbeddedDocumentBinaryObject`) und CII (`AttachmentBinaryObject`); Base64-Dekodierung strikt (Zeilenumbrüche erlaubt). Typerkennung **anhand der Kopfbytes** (PDF, PNG, JPEG, GIF), nicht anhand des deklarierten MIME-Typs. `safeFilename()` bereinigt Namen aus der Rechnung. |
 
 ### 5.5 `report` – Ausgaben
 
 | Klasse | Aufgabe |
 |---|---|
-| [`HtmlReport`](../src/main/java/de/rechnungslupe/report/HtmlReport.java) | Ein eigenständiges HTML-Dokument ohne externe Ressourcen: Urteile (Gesamt, Mustang, KoSIT), Zähler, **Prüfumgebung** (Zeitpunkt, Datei, App-/Mustang-/KoSIT-/Konfigurations-/Regelversionen), Befundtabelle. Alle Texte werden HTML-maskiert. |
-| [`BatchExport`](../src/main/java/de/rechnungslupe/report/BatchExport.java) | Sammelausgabe: je Rechnung `<Name>_Pruefbericht.html` und `<Name>_Vorschau.pdf` in einen Zielordner (siehe [6.5](#65-sammelausgabe)). Prüft nicht erneut, sondern verwendet vorhandene Ergebnisse. |
+| [`HtmlReport`](../src/main/java/de/xbefund/report/HtmlReport.java) | Ein eigenständiges HTML-Dokument ohne externe Ressourcen: Urteile (Gesamt, Mustang, KoSIT), Zähler, **Prüfumgebung** (Zeitpunkt, Datei, App-/Mustang-/KoSIT-/Konfigurations-/Regelversionen), Befundtabelle. Alle Texte werden HTML-maskiert. |
+| [`BatchExport`](../src/main/java/de/xbefund/report/BatchExport.java) | Sammelausgabe: je Rechnung `<Name>_Pruefbericht.html` und `<Name>_Vorschau.pdf` in einen Zielordner (siehe [6.5](#65-sammelausgabe)). Prüft nicht erneut, sondern verwendet vorhandene Ergebnisse. |
 
 ### 5.6 `update` – Versionsabfrage
 
-[`UpdateCheck`](../src/main/java/de/rechnungslupe/update/UpdateCheck.java) vergleicht die eingesetzten Versionen mit den neuesten: Prüfregeln (`itplr-kosit/validator-configuration-xrechnung`, GitHub „releases/latest“), KoSIT (`itplr-kosit/validator`), Mustang (`maven-metadata.xml` auf Maven Central, Feld `<release>`). Die drei Abfragen laufen parallel (`CompletableFuture`). `compare()` vergleicht nur die **Zahlengruppen** (1.6.3, v2026-08-31, release-2025-07-10). Die Netzschicht ist über das Interface `Source` austauschbar (Tests nutzen eine Attrappe). Details in [12](#12-sicherheit-und-datenschutz).
+[`UpdateCheck`](../src/main/java/de/xbefund/update/UpdateCheck.java) vergleicht die eingesetzten Versionen mit den neuesten: Prüfregeln (`itplr-kosit/validator-configuration-xrechnung`, GitHub „releases/latest“), KoSIT (`itplr-kosit/validator`), Mustang (`maven-metadata.xml` auf Maven Central, Feld `<release>`). Die drei Abfragen laufen parallel (`CompletableFuture`). `compare()` vergleicht nur die **Zahlengruppen** (1.6.3, v2026-08-31, release-2025-07-10). Die Netzschicht ist über das Interface `Source` austauschbar (Tests nutzen eine Attrappe). Details in [12](#12-sicherheit-und-datenschutz).
 
 ### 5.7 `ui` – Oberfläche
 
 | Klasse | Aufgabe |
 |---|---|
-| [`MainWindow`](../src/main/java/de/rechnungslupe/ui/MainWindow.java) (~1070 Zeilen) | Hauptfenster, Menü, Werkzeugleiste, Dateiliste, Reiter, Aktionen, Drag & Drop. Interne Klasse `Entry` hält den Zustand je Datei. |
-| [`FindingsTableModel`](../src/main/java/de/rechnungslupe/ui/FindingsTableModel.java) | Tabellenmodell der Befunde (Schwere, Prüfer, Regel, Meldung). |
-| [`XmlLineIndex`](../src/main/java/de/rechnungslupe/ui/XmlLineIndex.java) | Ordnet Fundstellen (`/Invoice[1]/AccountingSupplierParty[1]/…`) der Zeile im XML-Text zu (siehe [6.4](#64-sprung-zur-fundstelle)). |
-| [`AttachmentsPanel`](../src/main/java/de/rechnungslupe/ui/AttachmentsPanel.java), [`PdfView`](../src/main/java/de/rechnungslupe/ui/PdfView.java) | Reiter „Anhänge“; `PdfView` rendert PDF-Seiten lazy mit PDFBox. |
-| [`BatchExportRequest`](../src/main/java/de/rechnungslupe/ui/BatchExportRequest.java), [`InvoiceSelection`](../src/main/java/de/rechnungslupe/ui/InvoiceSelection.java) | Auswahl einfrieren/Ordnerdialog trennen; Auswahl- und Fokusregeln der Dateiliste. |
-| [`UpdateDialog`](../src/main/java/de/rechnungslupe/ui/UpdateDialog.java), [`AboutDialog`](../src/main/java/de/rechnungslupe/ui/AboutDialog.java) | Dialoge „Nach Updates suchen…“ und „Über…“. |
+| [`MainWindow`](../src/main/java/de/xbefund/ui/MainWindow.java) (~1070 Zeilen) | Hauptfenster, Menü, Werkzeugleiste, Dateiliste, Reiter, Aktionen, Drag & Drop. Interne Klasse `Entry` hält den Zustand je Datei. |
+| [`FindingsTableModel`](../src/main/java/de/xbefund/ui/FindingsTableModel.java) | Tabellenmodell der Befunde (Schwere, Prüfer, Regel, Meldung). |
+| [`XmlLineIndex`](../src/main/java/de/xbefund/ui/XmlLineIndex.java) | Ordnet Fundstellen (`/Invoice[1]/AccountingSupplierParty[1]/…`) der Zeile im XML-Text zu (siehe [6.4](#64-sprung-zur-fundstelle)). |
+| [`AttachmentsPanel`](../src/main/java/de/xbefund/ui/AttachmentsPanel.java), [`PdfView`](../src/main/java/de/xbefund/ui/PdfView.java) | Reiter „Anhänge“; `PdfView` rendert PDF-Seiten lazy mit PDFBox. |
+| [`BatchExportRequest`](../src/main/java/de/xbefund/ui/BatchExportRequest.java), [`InvoiceSelection`](../src/main/java/de/xbefund/ui/InvoiceSelection.java) | Auswahl einfrieren/Ordnerdialog trennen; Auswahl- und Fokusregeln der Dateiliste. |
+| [`UpdateDialog`](../src/main/java/de/xbefund/ui/UpdateDialog.java), [`AboutDialog`](../src/main/java/de/xbefund/ui/AboutDialog.java) | Dialoge „Nach Updates suchen…“ und „Über…“. |
 
 ---
 
@@ -317,7 +320,7 @@ Das **Gesamturteil** in der Anwendung ist trotzdem die UND-Verknüpfung beider P
 - **Ausgabe:** stdout/stderr des Kindprozesses werden verworfen; stdin wird sofort geschlossen.
 - **Nutzen:** Regeln und Saxon werden nicht je Datei neu geladen (Größenordnung 100 ms statt mehrerer Sekunden).
 
-Der **Einzelaufruf-Rückfall** startet je Datei `java -jar kosit… -s … -r … -o <Ausgabeordner> <xml>` (ohne `-Xmx`/GC-Optionen); der Validator fragt stdin ab, daher wird das Pipe-Ende sofort geschlossen. Der Bericht heißt in beiden Fällen `<Dateiname ohne Endung>-report.xml` und liegt in `<Temp>/rechnungslupe-*/kosit/` (beim Dienst schreibt ihn `KositEngine` selbst aus der HTTP-Antwort, beim Einzelaufruf der Validator über `-o`).
+Der **Einzelaufruf-Rückfall** startet je Datei `java -jar kosit… -s … -r … -o <Ausgabeordner> <xml>` (ohne `-Xmx`/GC-Optionen); der Validator fragt stdin ab, daher wird das Pipe-Ende sofort geschlossen. Der Bericht heißt in beiden Fällen `<Dateiname ohne Endung>-report.xml` und liegt in `<Temp>/xbefund-*/kosit/` (beim Dienst schreibt ihn `KositEngine` selbst aus der HTTP-Antwort, beim Einzelaufruf der Validator über `-o`).
 
 ### 6.3 Rechnungsvorschau: Mapping und Auswertung
 
@@ -358,7 +361,7 @@ Detailliert in [batch-export.md](batch-export.md); hier die technischen Kernpunk
 - **Einfrieren:** `BatchExportRequest.choose` kopiert die Auswahl, bevor der Ordnerdialog erscheint; Abbruch erzeugt nichts.
 - **Namensbildung** (`BatchExport.safeBase`): Erweiterung entfernen, NFC-Normalisierung, Steuerzeichen und `<>:"/\|?*` → `_`, Randpunkte/-leerzeichen entfernen, Windows-Gerätenamen (`CON`, `COM1`, …) mit `_` voranstellen, Begrenzung auf **120 UTF-8-Bytes** ohne Codepoints zu zerschneiden; leer → `Rechnung`.
 - **Konflikte:** Vorhandene Namen werden NFC-normalisiert und case-insensitiv verglichen; neue Namen werden mit `Files.createFile` (`CREATE_NEW`) **reserviert**, Zähler `_2`, `_3`, … vor der Endung. Bestehende Dateien werden nie überschrieben.
-- **Zweistufiges Schreiben:** Der Generator (`HtmlReport.build` bzw. `PreviewPdf.write`) schreibt zuerst in eine temporäre Datei `.rechnungslupe-ausgabe-*.tmp` im Zielordner; erst danach wird der Name reserviert und der Inhalt übertragen. So kann die Fehlerbereinigung des PDF-Generators keinen fremden Namen treffen.
+- **Zweistufiges Schreiben:** Der Generator (`HtmlReport.build` bzw. `PreviewPdf.write`) schreibt zuerst in eine temporäre Datei `.xbefund-ausgabe-*.tmp` im Zielordner; erst danach wird der Name reserviert und der Inhalt übertragen. So kann die Fehlerbereinigung des PDF-Generators keinen fremden Namen treffen.
 - **Fehlerisolation:** Jede Ausgabedatei wird einzeln behandelt; ein Fehler stoppt weder die Rechnung noch die übrigen. Eine Rechnung zählt nur als erfolgreich, wenn **beide** Dateien vorliegen; Teilergebnisse bleiben erhalten.
 - Es gibt **keinen zweiten Renderer**: dieselben Generatoren wie bei der Einzelausgabe.
 - **Fortschritt:** Rückmeldung je Rechnung an die Statusleiste über `SwingWorker.publish`.
@@ -368,13 +371,13 @@ Detailliert in [batch-export.md](batch-export.md); hier die technischen Kernpunk
 - `Attachments.parse` wird in `MainWindow.run` auf den XML-Bytes aufgerufen; Ergebnis in `Entry.attachments`, die Reiter-Beschriftung zeigt die Anzahl.
 - Dekodierung: Whitespace entfernen, dann **strikter** `Base64.getDecoder()` (der MIME-Decoder würde ungültige Zeichen stillschweigend überspringen). Fehler → `error` am `Attachment`, kein Absturz.
 - **Typ nur nach Inhalt:** `isPdf()` = beginnt mit `%PDF-`, `isImage()` = PNG-/JPEG-/GIF-Kopf. Der deklarierte `mimeCode` wird nicht vertraut.
-- **Extern öffnen** nur für PDF und Bilder. Die Datei kommt in ein neues Temp-Verzeichnis `rechnungslupe-anhang*`, die **Endung folgt dem erkannten Inhalt** (`openFilename`), Löschung per `deleteOnExit`. Andere Typen werden nie ausgeführt, nur gespeichert.
+- **Extern öffnen** nur für PDF und Bilder. Die Datei kommt in ein neues Temp-Verzeichnis `xbefund-anhang*`, die **Endung folgt dem erkannten Inhalt** (`openFilename`), Löschung per `deleteOnExit`. Andere Typen werden nie ausgeführt, nur gespeichert.
 - `safeFilename`: Pfadanteile entfernen (auch `\`), Steuerzeichen und `<>:"|?*` → `_`, Randpunkte/-leerzeichen entfernen, Gerätenamen schützen, auf 120 Zeichen kürzen, leer/`.`/`..` → `Anhang`.
 - `PdfView` rendert nur sichtbare Seiten, im Hintergrund, mit LRU-Cache (6 Seiten) und Obergrenze von 40 Mio. Bildpunkten je Seite.
 
 ### 6.7 Eigene Regeln: Leistungsdatum
 
-EN 16931 und XRechnung verlangen das Leistungsdatum nicht (BT-72, BT-73/74 sind optional), § 14 Abs. 4 Nr. 6 UStG aber schon. [`ServiceDateCheck.check(Path)`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java) schließt diese Lücke. Es liest das XML namensraumbewusst und ohne DTD (`disallow-doctype-decl`) mit dem JDK; ein nicht lesbares XML oder eine fremde Syntax ergibt keine Befunde (das meldet bereits KoSIT).
+EN 16931 und XRechnung verlangen das Leistungsdatum nicht (BT-72, BT-73/74 sind optional), § 14 Abs. 4 Nr. 6 UStG aber schon. [`ServiceDateCheck.check(Path)`](../src/main/java/de/xbefund/engine/ServiceDateCheck.java) schließt diese Lücke. Es liest das XML namensraumbewusst und ohne DTD (`disallow-doctype-decl`) mit dem JDK; ein nicht lesbares XML oder eine fremde Syntax ergibt keine Befunde (das meldet bereits KoSIT).
 
 - **Syntaxen:** CII (`CrossIndustryInvoice`) und UBL (`Invoice`, `CreditNote`). Die Fundstellen stehen als zwei `Paths`-Konstanten (`CII`, `UBL`) im Code.
 - **Als Angabe gelten:** BT-72 (CII `ApplicableHeaderTradeDelivery/ActualDeliverySupplyChainEvent/OccurrenceDateTime`, UBL `cac:Delivery/cbc:ActualDeliveryDate`), BT-73/74 am Kopf, BT-134/135 an mindestens einer Position. Datumsformate: `yyyyMMdd` (CII Format 102) und `yyyy-MM-dd`. BT-7/BT-8 (Steuerdatum) zählen **nicht**.
@@ -440,13 +443,13 @@ Ist die Installation unvollständig (`AppPaths.checkInstallation`), meldet die G
 
 | Eigenschaft | Wirkung |
 |---|---|
-| `-Drechnungslupe.home=<Pfad>` | Basis für `libs/` und `config/` (Standard: Arbeitsverzeichnis). Wird vom Launcher auf `$APPDIR` gesetzt. |
-| `-Drechnungslupe.trust=windows` | erzwingt für die Update-Abfrage die Windows-Zertifikatsablage (`Windows-ROOT`) |
+| `-Dxbefund.home=<Pfad>` | Basis für `libs/` und `config/` (Standard: Arbeitsverzeichnis). Wird vom Launcher auf `$APPDIR` gesetzt. |
+| `-Dxbefund.trust=windows` | erzwingt für die Update-Abfrage die Windows-Zertifikatsablage (`Windows-ROOT`) |
 | `-Dregression.results=<Datei>` | nur Regressionstest: schreibt zusätzlich eine Ergebnistabelle (von `regression-macos.sh` genutzt) |
-| `-Dfile.encoding=UTF-8` | vom Launcher und von `Rechnungslupe.cmd` gesetzt |
+| `-Dfile.encoding=UTF-8` | vom Launcher und von `XBefund.cmd` gesetzt |
 | `java.net.useSystemProxies` | wird von `Main` auf `true` vorbelegt (überschreibbar) |
 
-**Entwicklungsstart:** [`Rechnungslupe.cmd`](../Rechnungslupe.cmd) startet `javaw` aus `tools\jdk` mit dem Classpath `target\rechnungslupe.jar;target\lib\*` und `-Drechnungslupe.home=<Repo-Wurzel>`; mit `--cli` läuft es in der Konsole (mit `chcp 65001`, danach `pause`).
+**Entwicklungsstart:** [`XBefund.cmd`](../XBefund.cmd) startet `javaw` aus `tools\jdk` mit dem Classpath `target\xbefund.jar;target\lib\*` und `-Dxbefund.home=<Repo-Wurzel>`; mit `--cli` läuft es in der Konsole (mit `chcp 65001`, danach `pause`).
 
 ---
 
@@ -460,7 +463,7 @@ $env:JAVA_HOME = "$PWD\tools\jdk"
 tools\maven\bin\mvn.cmd package          # kompiliert, testet, kopiert Abhängigkeiten nach target\lib
 ```
 
-Ergebnis: `target/rechnungslupe.jar` und `target/lib/*.jar`. Maven benötigt beim ersten Lauf Netz (Abhängigkeiten); KoSIT und Prüfregeln liegen im Repository, sodass sonst offline gebaut werden kann.
+Ergebnis: `target/xbefund.jar` und `target/lib/*.jar`. Maven benötigt beim ersten Lauf Netz (Abhängigkeiten); KoSIT und Prüfregeln liegen im Repository, sodass sonst offline gebaut werden kann.
 
 ### 9.2 Automatisierte Tests (JUnit)
 
@@ -473,7 +476,8 @@ Laufen mit `mvn package`/`mvn test`.
 | `AttachmentsTest` | UBL- und CII-Anhänge, falscher MIME-Code bei PDF-Inhalt, ungültiges Base64 (Meldung statt Ausnahme), kaputtes XML, Dateinamen können das Verzeichnis nicht verlassen, deklarierter Bildtyp mit fremdem Inhalt, Endung folgt erkanntem Inhalt, Windows-Gerätenamen |
 | `PreviewPdfFontTest` | tatsächliche Einbettung von Noto Sans Regular/Bold, Umlaute, €, Griechisch, Kyrillisch |
 | `ServiceDateCheckTest` | Leistungsdatum: BT-72, Zeitraum am Kopf und nur an der Position, Betragsgrenze 250 EUR, Vorausrechnung, Freitext-Hinweis, Datum nach Rechnungsdatum, UBL |
-| `HtmlReportTest` | der Bericht enthält die Prüfumgebung mit allen Versionen |
+| `PeppolCheckTest` | Peppol-Erkennung an BT-24 in UBL und CII, andere Dokumente und kaputtes XML |
+| `HtmlReportTest` | der Bericht enthält die Prüfumgebung mit allen Versionen und den Haftungshinweis |
 | `XmlLineIndexTest` | Fundstelle → Zeile: Position und Präfixe, Rückfall auf Vorfahren, Attribute, kaputtes XML/leere Fundstelle |
 | `UpdateCheckTest` | Versionsvergleich (auch Datums-Tags), „alles aktuell“, neuere Versionen, lokal neuer als veröffentlicht, fehlender Release-Vermerk, Ausfall einer einzelnen Quelle, unlesbare Antworten – mit Attrappe als `Source` |
 | `BatchExportTest`, `BatchExportSelectionTest` | Namen, Konflikte, Fehlerisolation, Auswahl-/Abbruchlogik |
@@ -484,10 +488,10 @@ Laufen mit `mvn package`/`mvn test`.
 Zweck: Nach jedem Update von Regeln, KoSIT oder Mustang sehen, **was sich im Verhalten verändert**.
 
 - Quelle: alle `*.xml` unter `samples/xrechnung-testsuite/src/test/business-cases` sowie alle `*.xml`/`*.pdf` unter `samples/mustang` (ohne `-report.xml` und `.git`).
-- Verglichen wird je Datei mit [`regression/baseline.tsv`](../regression/baseline.tsv) (Zeile = `Pfad ⇥ Mustang-Urteil ⇥ KoSIT-Urteil ⇥ Fehler/Warnungen/Hinweise ⇥ sortierte Signatur`). Die Signatur besteht aus `<Quelle>:<Schwere>:<Regel-ID>` mit den Anfangsbuchstaben (Quelle `M`/`K`/`R`, Schwere `I`/`W`/`E`/`F`; `-` = keine Regel-ID). **Meldungstexte gehören bewusst nicht dazu**, damit Textkorrekturen keine Abweichung erzeugen.
+- Verglichen wird je Datei mit [`regression/baseline.tsv`](../regression/baseline.tsv) (Zeile = `Pfad ⇥ Mustang-Urteil ⇥ KoSIT-Urteil ⇥ Fehler/Warnungen/Hinweise ⇥ sortierte Signatur`). Die Signatur besteht aus `<Quelle>:<Schwere>:<Regel-ID>` mit den Anfangsbuchstaben (Quelle `M`/`K`/`X`, Schwere `I`/`W`/`E`/`F`; `-` = keine Regel-ID). **Meldungstexte gehören bewusst nicht dazu**, damit Textkorrekturen keine Abweichung erzeugen.
 - Die erste Zeile der Baseline (`# Mustang … · KoSIT … · Konfiguration …`) hält den Stand fest, gegen den die Referenz erzeugt wurde.
 - Ausgabe: `NEU`, `GEÄNDERT` (mit Diff der Urteile, Zähler, weggefallenen/hinzugekommenen Regeln), `FEHLT`; Exit 0 ohne Abweichung, 1 mit Abweichungen, 2 bei fehlender Referenz/Eingabe.
-- Zusatzzähler: „Dateiausnahmen“ (unbehandelte Ausnahmen, Wert beginnt mit `FEHLER`) und „fatale Anwendungsbefunde“ (`R:F:`). **Erfolg bedeutet Gleichheit zur Referenz, nicht dass alle Beispiele gültig sind** – die Suite enthält absichtlich fehlerhafte Dateien.
+- Zusatzzähler: „Dateiausnahmen“ (unbehandelte Ausnahmen, Wert beginnt mit `FEHLER`) und „fatale Anwendungsbefunde“ (`X:F:`). **Erfolg bedeutet Gleichheit zur Referenz, nicht dass alle Beispiele gültig sind** – die Suite enthält absichtlich fehlerhafte Dateien.
 - Parallelität: ein gemeinsamer `InvoiceValidator` (ein KoSIT-Dienst), Pool mit 2 Threads.
 
 | Plattform | Befehl |
@@ -528,18 +532,18 @@ powershell -ExecutionPolicy Bypass -File packaging\package.ps1
 | 1/5 | `mvn -q -B -DskipTests package` (Tests sind hier übersprungen!), Version aus der POM lesen |
 | 2/5 | `jlink` erzeugt `build\windows\runtime` mit den Modulen `java.base, java.compiler, java.desktop, java.logging, java.management, java.naming, java.net.http, java.prefs, java.sql, java.xml, jdk.httpserver, jdk.xml.dom, jdk.unsupported, jdk.zipfs, jdk.crypto.ec, jdk.crypto.mscapi` |
 | 3/5 | Haupt-JAR und `target\lib\*.jar` nach `build\windows\input` |
-| 4/5 | `jpackage --type app-image` mit `-Drechnungslupe.home=$APPDIR` und `-Dfile.encoding=UTF-8` |
-| 5/5 | **nach** jpackage: Schrift-Lizenz nach `app\licenses`, KoSIT-JAR nach `app\libs`, `config\xrechnung` nach `app\config` |
+| 4/5 | `jpackage --type app-image` mit `-Dxbefund.home=$APPDIR` und `-Dfile.encoding=UTF-8` |
+| 5/5 | **nach** jpackage: `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` und `licenses` nach `app`, KoSIT-JAR nach `app\libs`, `config\xrechnung` nach `app\config` |
 
-Das Skript löscht nur `build\windows` und `dist\Rechnungslupe` (nicht das macOS-Bundle). Ergebnis: `dist\Rechnungslupe\Rechnungslupe.exe`. `jdk.crypto.mscapi` ist für den Windows-Zertifikatsspeicher der Update-Abfrage nötig.
+Das Skript löscht nur `build\windows` und `dist\XBefund` (nicht das macOS-Bundle). Ergebnis: `dist\XBefund\XBefund.exe`. `jdk.crypto.mscapi` ist für den Windows-Zertifikatsspeicher der Update-Abfrage nötig.
 
 ### 10.2 macOS – `packaging/package-macos.sh`
 
 Lokaler **Apple-Silicon-Prototyp**, erzeugt nur ein `.app`-Bundle (kein Installer, kein DMG, **keine Signierung/Notarisierung**).
 
 - Voraussetzung: macOS arm64, JDK 21 (ARM64) unter `tools/jdk-mac/Contents/Home` und Maven unter `tools/maven-mac/bin/mvn` (oder `JAVA_HOME`/`MVN` setzen); Maven-Cache in `tools/m2`.
-- Läuft mit **Tests** (anders als das Windows-Skript), prüft die POM-Version, erstellt die Runtime (gleiche Module ohne `jdk.crypto.mscapi`), baut mit `jpackage` (`--mac-package-identifier de.rechnungslupe.app`) und kopiert danach KoSIT/Regeln/Lizenz ins Bundle.
-- Ziel `dist/macos/Rechnungslupe.app` (oder `MAC_DEST`); existiert es schon, bricht das Skript ab.
+- Läuft mit **Tests** (anders als das Windows-Skript), prüft die POM-Version, erstellt die Runtime (gleiche Module ohne `jdk.crypto.mscapi`), baut mit `jpackage` (`--mac-package-identifier de.xbefund.app`) und kopiert danach KoSIT/Regeln/Lizenz ins Bundle.
+- Ziel `dist/macos/XBefund.app` (oder `MAC_DEST`); existiert es schon, bricht das Skript ab.
 - **Warum KoSIT erst nach jpackage?** Sonst nähme `jpackage` das KoSIT-JAR in den Haupt-Classpath auf und höbe die beabsichtigte XML-/Saxon-Prozessisolation auf.
 - Offene Punkte für eine echte Verteilung (Developer-ID, Hardened Runtime/Entitlements, Notarisierung, Dateizuordnungen, Open-File-Events, Dritt-Lizenzprüfung) stehen in [macos-distribution.md](macos-distribution.md).
 
@@ -565,7 +569,7 @@ Noto Sans 2.015 Regular/Bold (SIL OFL 1.1) liegen unverändert in `src/main/reso
 | `… -Apply` | Sicherung nach `backup\<Zeitstempel>`, lädt neue Konfiguration/KoSIT-JAR, setzt `mustang.version` in der POM, baut neu (leert dabei `target\lib`, damit keine alten JARs im Classpath bleiben), startet den Regressionstest |
 | `… -Apply -Force` | spielt auch ohne neuere Version neu ein |
 | `… -SkipRegression` | überspringt den Regressionstest nach dem Update |
-| `… -Rollback` | stellt die letzte Sicherung wieder her und baut neu |
+| `… -Rollback` | stellt Regeln, KoSIT-JAR und Mustang-Version der letzten Sicherung wieder her und baut neu; die übrige POM bleibt unverändert |
 
 Fehler beim Einspielen lösen automatisch einen Rollback aus. Nach dem Update: **Abweichungen im Regressionsbericht fachlich bewerten**, dann entweder `packaging\regression.ps1 -Update` (neue Referenz übernehmen) und `packaging\package.ps1` oder Rollback. Vor dem Einspielen die Release-Hinweise lesen: Prüfregeln und KoSIT-Validator müssen zusammenpassen.
 
@@ -577,13 +581,13 @@ Das Skript unterscheidet „neu“ nur durch **Ungleichheit** der Versionsstring
 
 | Aspekt | Umsetzung |
 |---|---|
-| **Netzverkehr** | Einziger Netzzugriff ist `UpdateCheck` (Menü *Info → Nach Updates suchen…* bzw. `--updates`), nur auf Knopfdruck. Ziele: `api.github.com` (zwei Repositories) und `repo1.maven.org`. Übertragen wird nur ein `User-Agent: Rechnungslupe/<Version>`, **keine** Rechnungsdaten. Timeouts: 6 s Verbindung, 10 s Anfrage. Maven-Build und `update.ps1` greifen separat auf Netz zu, nicht die laufende Anwendung. |
-| **Proxy / Zertifikate** | Systemproxy (`java.net.useSystemProxies`). Scheitert die TLS-Prüfung (PKIX/Zertifikatsfehler, typisch bei HTTPS-Inspektion im Firmennetz) und läuft das System unter Windows, wird einmal mit der Windows-Zertifikatsablage wiederholt. `-Drechnungslupe.trust=windows` erzwingt das. |
+| **Netzverkehr** | Einziger Netzzugriff ist `UpdateCheck` (Menü *Info → Nach Updates suchen…* bzw. `--updates`), nur auf Knopfdruck. Ziele: `api.github.com` (zwei Repositories) und `repo1.maven.org`. Übertragen wird nur ein `User-Agent: XBefund/<Version>`, **keine** Rechnungsdaten. Timeouts: 6 s Verbindung, 10 s Anfrage. Maven-Build und `update.ps1` greifen separat auf Netz zu, nicht die laufende Anwendung. |
+| **Proxy / Zertifikate** | Systemproxy (`java.net.useSystemProxies`). Scheitert die TLS-Prüfung (PKIX/Zertifikatsfehler, typisch bei HTTPS-Inspektion im Firmennetz) und läuft das System unter Windows, wird einmal mit der Windows-Zertifikatsablage wiederholt. `-Dxbefund.trust=windows` erzwingt das. |
 | **KoSIT-Dienst** | bindet ausschließlich an `127.0.0.1` auf Zufallsport, Verbindungen ohne Proxy. Jeder lokale Prozess könnte den Port erreichen; der Dienst nimmt nur Prüfanfragen entgegen und wird nach 5 Minuten Leerlauf beendet. |
 | **XML-Parser** | Alle selbst erzeugten DOM-/SAX-Parser setzen `FEATURE_SECURE_PROCESSING` und `disallow-doctype-decl` (XXE/Entity-Expansion). Die Wurzelelement-Prüfung in `InvoiceValidator.hasXmlRoot` schaltet DTD und externe Entities per StAX-Property ab. Die Parser von Mustang/KoSIT unterliegen deren eigener Konfiguration. |
 | **Dateien aus der Rechnung** | Eingebettete Anhänge werden nie ausgeführt; Öffnen nur für PDF/Bild nach Inhaltserkennung; Dateinamen werden bereinigt (Pfadanteile, Steuer-/Sonderzeichen, Gerätenamen, Länge). |
 | **Ausgabedateien** | Sammelausgabe überschreibt nie (CREATE_NEW-Reservierung); Namen werden plattformneutral bereinigt. HTML-Bericht und HTML-Vorschau maskieren alle Werte aus der Rechnung. |
-| **Temporäre Dateien** | `rechnungslupe-*` (extrahiertes XML, KoSIT-Berichte) und `rechnungslupe-anhang*` werden beim Beenden gelöscht (best effort; bei hartem Prozessende bleiben sie im Temp-Ordner liegen). Die Sammelausgabe legt ihre Zwischendateien im **Zielordner** an und löscht sie danach. |
+| **Temporäre Dateien** | `xbefund-*` (extrahiertes XML, KoSIT-Berichte) und `xbefund-anhang*` werden beim Beenden gelöscht (best effort; bei hartem Prozessende bleiben sie im Temp-Ordner liegen). Die Sammelausgabe legt ihre Zwischendateien im **Zielordner** an und löscht sie danach. |
 | **Lizenz-/Herkunftsnachweis** | Schriften: OFL.txt im JAR und im Paket. Der KoSIT-Validator und die Prüfkonfiguration werden unverändert eingesetzt (`config/** -text`, damit Zeilenenden nicht verändert werden). |
 
 ---
@@ -592,7 +596,7 @@ Das Skript unterscheidet „neu“ nur durch **Ungleichheit** der Versionsstring
 
 ### 13.1 Ein neues Feld (BT) in der Vorschau ergänzen
 
-1. In [`UblMapping`](../src/main/java/de/rechnungslupe/preview/UblMapping.java) **und** [`CiiMapping`](../src/main/java/de/rechnungslupe/preview/CiiMapping.java) im passenden `Spec` ein `f("BT-xx", "Bezeichnung", "<relativer XPath>")` einfügen. Präfixe stehen in `InvoiceParser.PREFIXES`.
+1. In [`UblMapping`](../src/main/java/de/xbefund/preview/UblMapping.java) **und** [`CiiMapping`](../src/main/java/de/xbefund/preview/CiiMapping.java) im passenden `Spec` ein `f("BT-xx", "Bezeichnung", "<relativer XPath>")` einfügen. Präfixe stehen in `InvoiceParser.PREFIXES`.
 2. Optionen: `.required()` (Pflicht → rotes „fehlt“), `.show()` (immer anzeigen, „nicht angegeben“), `.date()`/`.kind(Kind.…)` für Formatierung, `.right()` (rechtsbündig in Tabellen).
 3. Wertetabellen (Codes → Text) liegen in `InvoiceParser`; für eine neue Formatierungsart `Spec.Kind` und `InvoiceParser.format` erweitern.
 4. Test in `InvoiceParserTest` ergänzen; mit `PreviewConsistencyCheck` prüfen, dass UBL und CII für dieselbe Rechnung gleiche Werte liefern. `PreviewSweep` zeigt Abstürze über den ganzen Beispielbestand.
@@ -617,7 +621,7 @@ Neuer Abschnitt: `Spec.fields(...)` bzw. `Spec.table(...)` in der gewünschten R
 
 ### 13.5 Eine weitere eigene Regel ergänzen
 
-Vorbild ist [`ServiceDateCheck`](../src/main/java/de/rechnungslupe/engine/ServiceDateCheck.java): eine statische Klasse im Paket `engine`, die ein XML liest und `List<Finding>` mit `Source.RECHNUNGSLUPE` liefert, jeweils mit eigener `ruleId` und einem `area`-Wert. Aufruf in `InvoiceValidator.validate` nach KoSIT ergänzen. Die Befunde gehen nur ins Urteil ein, wenn man `valid` ausdrücklich ändert. Test analog `ServiceDateCheckTest` mit kleinen XML-Texten und `@TempDir`.
+Vorbild ist [`ServiceDateCheck`](../src/main/java/de/xbefund/engine/ServiceDateCheck.java): eine statische Klasse im Paket `engine`, die ein XML liest und `List<Finding>` mit `Source.XBEFUND` liefert, jeweils mit eigener `ruleId` und einem `area`-Wert. Aufruf in `InvoiceValidator.validate` nach KoSIT ergänzen. Die Befunde gehen nur ins Urteil ein, wenn man `valid` ausdrücklich ändert. Test analog `ServiceDateCheckTest` mit kleinen XML-Texten und `@TempDir`.
 
 ### 13.6 Neue Oberflächenfunktion
 
@@ -642,7 +646,7 @@ Beim Durchsehen des Quelltextes aufgefallen; keine davon ist ein bekannter Funkt
 | 9 | Nur Windows x64 und macOS arm64 sind als Auslieferung vorgesehen. Die Windows-Skripte wurden laut Dokumentation zuletzt statisch geprüft; ein Windows-Lauf der neuen Sammelausgabe ist in [batch-export.md](batch-export.md) ausdrücklich als nicht praktisch ausgeführt vermerkt. | Vor einem Windows-Release manuell testen. |
 | 10 | macOS: keine Signierung/Notarisierung, keine Dateizuordnung/Open-File-Events (Dateien über „Rechnungen öffnen…“ laden oder ziehen). | Siehe [macos-distribution.md](macos-distribution.md). |
 | 11 | `docs/macos-distribution.md` und `docs/batch-export.md` nennen noch Versionsstand 1.0.1 und Testzahlen (31 bzw. 50). | Historische Nachweise; aktuelle Version steht in der POM, Testzahlen mit `mvn package` prüfen. |
-| 12 | In der README steht der Abschnitt „Sammelausgabe geprüfter Rechnungen“ unter „Einrichten (neuer Rechner)“. | Inhaltlich gehört er zu „Benutzen“; kosmetisch. |
+| 12 | Peppol-BIS-Billing-Rechnungen werden nur erkannt, nicht nach den Peppol-Regeln geprüft. | Eigener Prüfer mit Regelausgabe 3.1.0 (Pflicht ab 22.02.2027) für 1.4.0 geplant; vorher Weitergaberecht der Regeldateien bei OpenPeppol klären. |
 | 13 | `Entry`-Felder werden vom Worker-Thread geschrieben und vom EDT gelesen, ohne `volatile`/Synchronisation. | Funktioniert, weil die Übergabe über `invokeLater` erfolgt; bei Umbauten (z. B. mehrere Worker) bewusst beibehalten oder absichern. |
 | 14 | `ServiceDateCheck` wertet nur Kopf-Notizen (BT-22) für den Freitext-Hinweis aus und erkennt die Formulierung per Muster. BT-7/BT-8 zählen nicht als Leistungsdatum. Befunde ändern das Gesamturteil nicht. Die Regel ist nur an eigenen Testrechnungen erprobt, nicht gegen einen größeren Bestand. | Fehlalarme an echten Rechnungen sammeln; bei Bedarf Fundstellen oder Muster erweitern. |
 

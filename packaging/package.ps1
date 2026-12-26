@@ -1,4 +1,4 @@
-﻿# Baut die auslieferbare Rechnungslupe: dist\Rechnungslupe\Rechnungslupe.exe (mit eigener Java-Runtime).
+﻿# Baut das auslieferbare XBefund: dist\XBefund\XBefund.exe (mit eigener Java-Runtime).
 # Aufruf aus dem Projektordner:  powershell -ExecutionPolicy Bypass -File packaging\package.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -12,7 +12,7 @@ $build = Join-Path $root 'build\windows'
 $runtime = Join-Path $build 'runtime'
 $input = Join-Path $build 'input'
 $dist = Join-Path $root 'dist'
-$app = Join-Path $dist 'Rechnungslupe'
+$app = Join-Path $dist 'XBefund'
 
 # Module: Ergebnis von jdeps für Programm, Bibliotheken und KoSIT-Validator, ergänzt um dynamisch geladene.
 $modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.httpserver,jdk.xml.dom,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.crypto.mscapi'
@@ -23,7 +23,7 @@ $lib = Join-Path $root 'target\lib'
 if (Test-Path $lib) { Remove-Item $lib -Recurse -Force }
 & $mvn -q -B -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw 'Maven-Build fehlgeschlagen' }
-$mainJar = Get-Item (Join-Path $root 'target\rechnungslupe.jar')
+$mainJar = Get-Item (Join-Path $root 'target\xbefund.jar')
 $version = ([xml](Get-Content (Join-Path $root 'pom.xml') -Raw)).project.version
 
 foreach ($d in $build, $app) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
@@ -34,23 +34,24 @@ Write-Host '2/5 Runtime mit jlink'
 if ($LASTEXITCODE -ne 0) { throw 'jlink fehlgeschlagen' }
 
 Write-Host '3/5 Programm zusammenstellen'
-Copy-Item $mainJar.FullName (Join-Path $input 'rechnungslupe.jar')
+Copy-Item $mainJar.FullName (Join-Path $input 'xbefund.jar')
 Copy-Item (Join-Path $root 'target\lib\*.jar') $input
 
 Write-Host '4/5 jpackage'
-& "$jdk\bin\jpackage.exe" --type app-image --name Rechnungslupe --dest $dist `
-    --input $input --main-jar rechnungslupe.jar --main-class de.rechnungslupe.Main `
-    --runtime-image $runtime --app-version $version --vendor 'Rechnungslupe' `
-    --java-options '-Drechnungslupe.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
+& "$jdk\bin\jpackage.exe" --type app-image --name XBefund --dest $dist `
+    --input $input --main-jar xbefund.jar --main-class de.xbefund.Main `
+    --runtime-image $runtime --app-version $version --vendor 'XBefund' `
+    --java-options '-Dxbefund.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage fehlgeschlagen' }
 
 Write-Host '5/5 Prüfkonfiguration und KoSIT-Validator hinzufügen'
 $appDir = Join-Path $app 'app'
-New-Item -ItemType Directory -Force (Join-Path $appDir 'licenses') | Out-Null
+Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'NOTICE'), (Join-Path $root 'THIRD-PARTY-NOTICES.md') $appDir
+Copy-Item (Join-Path $root 'licenses') $appDir -Recurse
 Copy-Item (Join-Path $root 'src\main\resources\fonts\OFL.txt') (Join-Path $appDir 'licenses\NotoSans-OFL.txt')
 New-Item -ItemType Directory -Force (Join-Path $appDir 'libs'), (Join-Path $appDir 'config') | Out-Null
 Copy-Item (Join-Path $root 'libs\kosit-validator-standalone.jar') (Join-Path $appDir 'libs')
 Copy-Item (Join-Path $root 'config\xrechnung') (Join-Path $appDir 'config') -Recurse
 
 $size = (Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
-Write-Host ("Fertig: {0} ({1:N0} MB)" -f (Join-Path $app 'Rechnungslupe.exe'), $size)
+Write-Host ("Fertig: {0} ({1:N0} MB)" -f (Join-Path $app 'XBefund.exe'), $size)

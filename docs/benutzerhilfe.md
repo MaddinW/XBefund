@@ -1,8 +1,10 @@
-# Rechnungslupe – Benutzerhilfe
+# XBefund – Benutzerhilfe
 
-Rechnungslupe prüft E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) und zeigt, was darin steht. Sie ist für den Support gedacht: Eine Rechnung kommt an, und Sie wollen wissen, **ob sie in Ordnung ist, was genau nicht stimmt und wo im XML das Problem liegt**.
+XBefund prüft E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) und zeigt, was darin steht. Das Programm ist für den Support gedacht: Eine Rechnung kommt an, und Sie wollen wissen, **ob sie in Ordnung ist, was genau nicht stimmt und wo im XML das Problem liegt**.
 
 Alles läuft auf Ihrem Rechner. Rechnungsdaten werden nicht übertragen. Die einzige Ausnahme, die Update-Abfrage, sendet keine Rechnungsdaten (siehe [Nach Updates suchen](#nach-updates-suchen)).
+
+> **Haftungsausschluss:** Technische Validierung, keine Steuer- oder Rechtsberatung. Alle Ergebnisse ohne Gewähr. Wenden Sie sich im Zweifel an eine Steuerberatung oder Rechtsanwaltskanzlei.
 
 ## Inhalt
 
@@ -25,14 +27,14 @@ Alles läuft auf Ihrem Rechner. Rechnungsdaten werden nicht übertragen. Die ein
 
 **Starten**
 
-- **Windows:** `Rechnungslupe.exe` im Ordner `Rechnungslupe` starten. Es muss nichts installiert werden, die Java-Laufzeit ist enthalten.
-- **macOS:** `Rechnungslupe.app` per Doppelklick starten.
+- **Windows:** `XBefund.exe` im Ordner `XBefund` starten. Es muss nichts installiert werden, die Java-Laufzeit ist enthalten.
+- **macOS:** `XBefund.app` per Doppelklick starten.
 
 **Rechnungen laden** – drei Wege:
 
 1. Dateien aus dem Explorer/Finder **auf das Fenster ziehen** (auch auf Liste, Befundtabelle, XML- oder Vorschaufeld).
 2. **Datei → Rechnungen öffnen…** (Strg+O bzw. ⌘O). Im Dialog sind PDF und XML wählbar, mehrere Dateien gleichzeitig möglich.
-3. Beim Start unter Windows eine oder mehrere Dateien **auf `Rechnungslupe.exe` ziehen**.
+3. Beim Start unter Windows eine oder mehrere Dateien **auf `XBefund.exe` ziehen**.
 
 Unter macOS gibt es noch keine Dateizuordnung: Rechnungen bitte über „Rechnungen öffnen…“ oder per Ziehen laden.
 
@@ -84,7 +86,7 @@ Die **Trennlinien** zwischen Liste, Befunden und XML lassen sich ziehen. **Ansic
 
 ### Zwei Prüfer, drei Urteile
 
-Rechnungslupe prüft jede Datei mit **zwei unabhängigen Prüfern** und zeigt deren Ergebnis getrennt:
+XBefund prüft jede Datei mit **zwei unabhängigen Prüfern** und zeigt deren Ergebnis getrennt:
 
 | Prüfer | Prüft | Wofür maßgeblich |
 |---|---|---|
@@ -101,7 +103,7 @@ Daraus entstehen drei farbige Anzeigen oben rechts:
 | **Mustang / KoSIT: ungültig** | dieser Prüfer lehnt die Datei ab |
 | **… nicht anwendbar** (grau) | dieser Prüfer ist für das Dokument nicht zuständig (zählt nicht gegen die Rechnung) |
 
-Typische Fälle für „KoSIT: nicht anwendbar“: ZUGFeRD-PDF mit einem Profil wie MINIMUM, BASIC WL oder EXTENDED – dafür gibt es keine KoSIT-Prüfung.
+Typische Fälle für „KoSIT: nicht anwendbar“: ZUGFeRD-PDF mit einem Profil wie MINIMUM, BASIC WL oder EXTENDED – dafür gibt es keine KoSIT-Prüfung. Ebenso **Peppol-BIS-Billing-Rechnungen**: Der Hinweis `PEPPOL-NICHT-GEPRUEFT` zeigt an, dass die Peppol-Regeln nicht vollständig geprüft wurden; das Gesamturteil beruht dann auf Mustang.
 
 ### Welchem Urteil vertrauen?
 
@@ -113,7 +115,7 @@ Ein Hinweistext unter den Anzeigen ordnet das ein:
 
 ### Eigene Prüfung: Leistungsdatum
 
-Zusätzlich zu den beiden Prüfern prüft Rechnungslupe selbst, ob die Rechnung ein **Leistungsdatum** enthält (§ 14 Abs. 4 Nr. 6 UStG). Die Europäische Norm EN 16931 und die XRechnung schreiben diese Angabe nicht vor, deshalb meldet KoSIT ihr Fehlen nicht. Die Meldungen erscheinen in der Befundtabelle mit Prüfer **Rechnungslupe**, Prüfbereich `ustg` und der Regel **`UStG-14-4-6`**.
+Zusätzlich zu den beiden Prüfern prüft XBefund selbst, ob die Rechnung ein **Leistungsdatum** enthält (§ 14 Abs. 4 Nr. 6 UStG). Die Europäische Norm EN 16931 und die XRechnung schreiben diese Angabe nicht vor, deshalb meldet KoSIT ihr Fehlen nicht. Die Meldungen erscheinen in der Befundtabelle mit Prüfer **XBefund**, Prüfbereich `ustg` und der Regel **`UStG-14-4-6`**.
 
 Als Angabe gelten das Lieferdatum (BT-72), der Rechnungszeitraum (BT-73/74) und die Leistungszeiträume der Positionen (BT-134/135).
 
@@ -143,13 +145,13 @@ Die Zahlen oben („Fehler: … Warnungen: … Hinweise: …“) fassen alles zu
 | Spalte | Inhalt |
 |---|---|
 | **Schwere** | siehe oben |
-| **Prüfer** | Mustang oder KoSIT, mit Prüfbereich (z. B. „KoSIT · Schematron“, „KoSIT · XSD“); **Rechnungslupe** steht bei technischen Meldungen der Anwendung selbst und bei den eigenen Regeln (z. B. Leistungsdatum, Bereich `ustg`) |
+| **Prüfer** | Mustang oder KoSIT, mit Prüfbereich (z. B. „KoSIT · Schematron“, „KoSIT · XSD“); **XBefund** steht bei technischen Meldungen der Anwendung selbst und bei den eigenen Regeln (z. B. Leistungsdatum, Bereich `ustg`) |
 | **Regel** | Regelkennung, z. B. `BR-DE-15` oder `PEPPOL-EN16931-R001` (kann leer sein) |
 | **Meldung** | Beschreibung des Problems |
 
 Standardmäßig steht das Schwerste oben. Ein Klick auf die Spaltenüberschrift ändert die Sortierung. Beim Laden einer Datei wird **der erste Fehler automatisch ausgewählt**.
 
-Unter der Tabelle zeigt das Feld **Details** den vollständigen Text des gewählten Befunds, einschließlich der **Fundstelle** (Pfad im XML).
+Unter der Tabelle zeigt das Feld **Details** den vollständigen Text des gewählten Befunds, einschließlich der **Fundstelle** (Pfad im XML). Die Größe des Felds ändern Sie mit dem Trenner zwischen Tabelle und Details; **Ansicht → Aufteilung zurücksetzen** (Strg+0 / ⌘0) stellt die Standardgröße wieder her.
 
 ---
 
@@ -163,7 +165,7 @@ Unter der Tabelle zeigt das Feld **Details** den vollständigen Text des gewähl
 | **Prüfer** | Alle Prüfer · Mustang · KoSIT |
 | **Suche** | Freitext; durchsucht Regelkennung und Meldung (Groß-/Kleinschreibung egal) |
 
-**Sprung zur Fundstelle:** Wählen Sie einen Befund, dann markiert Rechnungslupe die zugehörige **Zeile im XML** (gelb hinterlegt) und scrollt dorthin. Das XML steht mit Zeilennummern im unteren Bereich.
+**Sprung zur Fundstelle:** Wählen Sie einen Befund, dann markiert XBefund die zugehörige **Zeile im XML** (gelb hinterlegt) und scrollt dorthin. Das XML steht mit Zeilennummern im unteren Bereich.
 
 - Ist die genaue Stelle nicht auffindbar, springt die Ansicht zum **nächsten bekannten übergeordneten Element**.
 - Ohne Fundstelle (oder bei nicht lesbarem XML) wird nichts markiert.
@@ -229,8 +231,9 @@ Alle Speicheraktionen finden Sie in der Werkzeugleiste und im Menü **Datei**. S
 Der **HTML-Prüfbericht** enthält:
 
 - die Urteile (Gesamt, Mustang, KoSIT) und die Zähler,
-- die **Prüfumgebung**: Zeitpunkt, Dateipfad, Version der Rechnungslupe, von Mustang, KoSIT, der Prüfkonfiguration und der Regelwerke EN 16931 und XRechnung,
-- alle Befunde mit Schwere, Prüfer, Regel, Meldung und Fundstelle.
+- die **Prüfumgebung**: Zeitpunkt, Dateipfad, Version von XBefund, von Mustang, KoSIT, der Prüfkonfiguration und der Regelwerke EN 16931 und XRechnung,
+- alle Befunde mit Schwere, Prüfer, Regel, Meldung und Fundstelle,
+- den Haftungshinweis.
 
 Damit ist ein Bericht auch später nachvollziehbar („geprüft mit Regelstand …“) und eignet sich zum Anhängen an Support-Tickets. Nach dem Speichern von Bericht oder PDF fragt die Anwendung, ob die Datei gleich geöffnet werden soll.
 
@@ -243,7 +246,7 @@ Wenn Sie zu vielen Rechnungen Bericht **und** Vorschau brauchen, geht das in ein
 1. Mehrere Einträge in der Dateiliste markieren (Umschalt für einen Bereich, Strg bzw. ⌘ für einzelne Einträge) – oder **Alle geprüften auswählen** (Werkzeugleiste oder Datei-Menü; Strg+A/⌘A, wenn die Dateiliste den Fokus hat).
    „Alle geprüften“ umfasst alle **abgeschlossenen** Prüfungen, auch ungültige und fehlgeschlagene. Noch laufende bleiben außen vor.
 2. **Sammelausgabe…** wählen. Sie werden **einmal** nach dem Zielordner gefragt; Abbrechen erzeugt nichts. Beim nächsten Mal öffnet der Dialog im übergeordneten Ordner des zuletzt gewählten Ziels.
-3. Rechnungslupe erzeugt je Rechnung zwei Dateien:
+3. XBefund erzeugt je Rechnung zwei Dateien:
    - `<Quelldateiname>_Pruefbericht.html`
    - `<Quelldateiname>_Vorschau.pdf`
 4. Eine **Zusammenfassung** nennt, wie viele Rechnungen ausgewählt, vollständig oder unvollständig/fehlgeschlagen waren, mit den Ursachen.
@@ -260,9 +263,9 @@ Wichtig zu wissen:
 
 ## 9. Info, Versionen und Updates
 
-### Über Rechnungslupe (F1)
+### Über XBefund (F1)
 
-**Info → Über Rechnungslupe…** zeigt Version, Versionen von Mustang, KoSIT, Prüfkonfiguration und beiden Regelwerken, Java-Laufzeit, Betriebssystem und Programmordner sowie die Lizenzen der Komponenten.
+**Info → Über XBefund…** zeigt Version, Versionen von Mustang, KoSIT, Prüfkonfiguration und beiden Regelwerken, Java-Laufzeit, Betriebssystem und Programmordner, außerdem Ersteller, Lizenz, Haftungsausschluss und die Lizenzen der Komponenten. Die vollständige Liste steht in `THIRD-PARTY-NOTICES.md` im Programmordner.
 **Versionsinfo kopieren** legt alle Angaben in die Zwischenablage, praktisch für ein Support-Ticket („Mit welchem Regelstand wurde geprüft?“).
 
 ### Nach Updates suchen
@@ -270,7 +273,7 @@ Wichtig zu wissen:
 **Info → Nach Updates suchen…** vergleicht die eingesetzten Versionen von **Prüfregeln**, **KoSIT-Validator** und **Mustang** mit den neuesten Veröffentlichungen.
 
 - Die Abfrage geht an GitHub und Maven Central und überträgt **nur die Frage nach der Versionsnummer**, keine Rechnungsdaten. Sie läuft nur, wenn Sie den Dialog öffnen.
-- Die Rechnungslupe **ändert dabei nichts**. Neue Versionen spielen die Betreuer des Programms ein und verteilen eine neue Fassung; die Rechnungslupe aktualisiert sich nicht selbst.
+- XBefund **ändert dabei nichts**. Neue Versionen spielen die Betreuer des Programms ein und verteilen eine neue Fassung; XBefund aktualisiert sich nicht selbst.
 - Status je Baustein: *aktuell*, *neue Version verfügbar*, *nicht vergleichbar*, *Abfrage fehlgeschlagen*. **Release-Hinweise öffnen** zeigt die Veröffentlichung im Browser, **Erneut prüfen** wiederholt die Abfrage.
 - Im Firmennetz wird der in Windows eingestellte **Proxy** verwendet. Scheitert die Verbindung am Firmenzertifikat, versucht die Anwendung es einmal mit der Windows-Zertifikatsablage.
 
@@ -289,7 +292,7 @@ Unter macOS steht ⌘ statt Strg.
 | Strg+0 | Aufteilung zurücksetzen |
 | Strg+A | alle geprüften Rechnungen auswählen (nur wenn die Dateiliste den Fokus hat) |
 | Entf | markierte Einträge aus der Liste entfernen (Dateiliste muss den Fokus haben) |
-| F1 | Über Rechnungslupe |
+| F1 | Über XBefund |
 
 ---
 
@@ -317,10 +320,10 @@ Mustang ist bei dieser Datei an etwas Ungewöhnlichem gescheitert, oft an Kodier
 Die technische Ausführung des KoSIT-Prüfers ist gescheitert. Prüfen Sie, ob der Programmordner vollständig ist (Ordner `libs` und `config`, siehe *Info → Über*). Im Zweifel die Meldung mit der **Versionsinfo** an die Betreuer weitergeben.
 
 **Beim Start erscheint „KoSIT-Validator nicht gefunden“ oder „XRechnung-Konfiguration nicht gefunden“.**
-Der Programmordner ist unvollständig oder die Anwendung wurde aus ihrem Ordner herausgelöst. Den kompletten Ordner `Rechnungslupe` verwenden.
+Der Programmordner ist unvollständig oder die Anwendung wurde aus ihrem Ordner herausgelöst. Den kompletten Ordner `XBefund` verwenden.
 
 **Die erste Prüfung dauert länger als die folgenden.**
-Beim ersten Prüfen startet Rechnungslupe den KoSIT-Prüfer im Hintergrund (nur lokal erreichbar) und lädt die Regeln. Danach dauert eine Prüfung meist nur Bruchteile einer Sekunde. Nach 5 Minuten ohne Prüfung und beim Schließen beendet sich der Hintergrunddienst wieder. Startet er nicht, wird jede Datei einzeln geprüft: langsamer, aber mit gleichem Ergebnis.
+Beim ersten Prüfen startet XBefund den KoSIT-Prüfer im Hintergrund (nur lokal erreichbar) und lädt die Regeln. Danach dauert eine Prüfung meist nur Bruchteile einer Sekunde. Nach 5 Minuten ohne Prüfung und beim Schließen beendet sich der Hintergrunddienst wieder. Startet er nicht, wird jede Datei einzeln geprüft: langsamer, aber mit gleichem Ergebnis.
 
 **Die Prüfung steht auf „!“ (fehlgeschlagen).**
 Es ist ein technischer Fehler aufgetreten; die Ursache steht im Hinweistext oben. Die Datei erneut laden. Hilft das nicht, Meldung und Versionsinfo an die Betreuer geben.
@@ -335,13 +338,13 @@ Das ist gewollt. Die Vorschau stellt die **Daten aus dem XML** dar, nicht das ge
 Nein. Die Prüfung belegt, dass die Datei den technischen und formalen Regeln entspricht, nicht dass Beträge, Steuersätze oder Leistungsbeschreibung inhaltlich stimmen.
 
 **Wo liegen die Prüfregeln, und wie aktuell sind sie?**
-Unter *Info → Über Rechnungslupe…* stehen die eingesetzten Stände, mit *Nach Updates suchen…* sehen Sie, ob es Neueres gibt. Im Prüfbericht ist der Regelstand ebenfalls festgehalten.
+Unter *Info → Über XBefund…* stehen die eingesetzten Stände, mit *Nach Updates suchen…* sehen Sie, ob es Neueres gibt. Im Prüfbericht ist der Regelstand ebenfalls festgehalten.
 
 ---
 
 ## 12. Für die Kommandozeile
 
-Für Automatisierung oder Fehlersuche gibt es Aufrufe ohne Oberfläche. Unter Windows ruft man dafür die mitgelieferte Java-Laufzeit mit der Klasse `de.rechnungslupe.Main` auf; Details und Entwicklungsaufrufe stehen in der [README](../README.md) und der [Systemdokumentation](system-und-code-dokumentation.md#8-start-kommandozeile-und-systemeigenschaften).
+Für Automatisierung oder Fehlersuche gibt es Aufrufe ohne Oberfläche. Unter Windows ruft man dafür die mitgelieferte Java-Laufzeit mit der Klasse `de.xbefund.Main` auf; Details und Entwicklungsaufrufe stehen in der [README](../README.md) und der [Systemdokumentation](system-und-code-dokumentation.md#8-start-kommandozeile-und-systemeigenschaften).
 
 | Option | Wirkung | Exit-Code |
 |---|---|---|
