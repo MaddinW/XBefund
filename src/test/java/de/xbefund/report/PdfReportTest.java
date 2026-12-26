@@ -85,7 +85,7 @@ class PdfReportTest {
         findings.add(new Finding(Source.KOSIT, Severity.ERROR, "LANG", "Wort ".repeat(3000) + "ENDEMARKE", "", ""));
 
         List<Page> pages = render(findings);
-        String all = String.join(" ", pages.stream().map(Page::text).toList());
+        String all = String.join(" ", pages.stream().map(p -> p.text()).toList());
         for (int i = 1; i <= 300; i++) {
             assertTrue(all.contains("Meldung Nummer " + i + " "), "Befund fehlt: " + i);
         }
