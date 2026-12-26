@@ -62,8 +62,8 @@ public final class BatchExport {
                 errors.add("Kein Prüfergebnis: " + reason(item.validationError(), "Prüfung nicht abgeschlossen"));
             } else {
                 String base = safeBase(name);
-                writeOne(directory, base + "_Pruefbericht", ".html", used, files, errors, "Prüfbericht",
-                        p -> Files.writeString(p, HtmlReport.build(item.result(), versions), StandardCharsets.UTF_8));
+                writeOne(directory, base + "_Pruefbericht", ".pdf", used, files, errors, "Prüfbericht",
+                        p -> PdfReport.write(item.result(), versions, p));
                 if (item.preview() == null) {
                     errors.add("Keine Rechnungsvorschau: " + reason(item.previewError(), "kein lesbares Rechnungs-XML"));
                 } else {

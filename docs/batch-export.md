@@ -1,7 +1,7 @@
 # Sammelausgabe für Prüfbericht und Rechnungsvorschau
 
-Die Sammelausgabe verwendet die vereinbarten vorhandenen Formate: HTML-Prüfbericht
-und PDF-Rechnungsvorschau. Es entsteht keine zusammengeführte Datei. Prüfregeln und
+Die Sammelausgabe erzeugt je Rechnung einen Prüfbericht und eine Rechnungsvorschau, beide als PDF
+(bis Version 1.2.0 war der Prüfbericht HTML; die Nachweise unten stammen aus diesem Stand). Es entsteht keine zusammengeführte Datei. Prüfregeln und
 Validierungslogik bleiben unverändert; bereits geprüfte Rechnungen werden nicht erneut validiert.
 
 ## Implementierung
@@ -17,7 +17,7 @@ Validierungslogik bleiben unverändert; bereits geprüfte Rechnungen werden nich
 - BatchExportRequest übernimmt eine unveränderliche Momentaufnahme vor dem einmaligen
   Swing-Ordnerdialog. Abbrechen startet keinen Worker und erzeugt keine Dateien.
 - BatchExport verarbeitet die übernommenen ValidationResult-/InvoiceView-Objekte im Hintergrund.
-  Es verwendet unmittelbar dieselben Generatoren wie die Einzel-Ausgabe: HtmlReport.build
+  Es verwendet unmittelbar dieselben Generatoren wie die Einzel-Ausgabe: PdfReport.write
   und PreviewPdf.write. Es existiert kein zweiter Bericht- oder Vorschau-Renderer.
 - Die Einzel-Ausgaben behalten ihren Speicherdialog, die Überschreib-Rückfrage und das
   anschließende optionale Öffnen. Die Sammelausgabe öffnet keine Datei automatisch.

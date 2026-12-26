@@ -37,7 +37,7 @@ XBefund ist ein **Offline-Desktopwerkzeug für den Support**, mit dem E-Rechnung
 
 | Funktion | Kern | Ergebnis |
 |---|---|---|
-| **Prüfen** | Mustang-Bibliothek und KoSIT-Validator laufen nebeneinander | Urteil je Prüfer, zusammengeführte Befundliste, Sprung zur Fundstelle im XML, HTML-Prüfbericht |
+| **Prüfen** | Mustang-Bibliothek und KoSIT-Validator laufen nebeneinander | Urteil je Prüfer, zusammengeführte Befundliste, Sprung zur Fundstelle im XML, Prüfbericht als PDF oder HTML |
 | **Anzeigen** | eigener Parser für UBL und CII | Rechnungsvorschau nach EN 16931 (BT-/BG-Nummern), auch als PDF; eingebettete Anhänge (BT-125) |
 | **Pflegen** | Skripte unter `packaging/` | Update von Regeln/Bibliotheken, Regressionstest, Auslieferung für Windows und macOS |
 
@@ -84,7 +84,7 @@ flowchart LR
         KE["engine.KositEngine"]
         KD["engine.KositDaemon"]
         PV["preview.*<br/>InvoiceParser, Mappings,<br/>Attachments, PreviewHtml/Pdf"]
-        RP["report.HtmlReport<br/>report.BatchExport"]
+        RP["report.PdfReport, HtmlReport<br/>report.BatchExport"]
         UP["update.UpdateCheck"]
     end
     KOSIT[["KoSIT-Validator<br/>(Kindprozess, nur 127.0.0.1)"]]
@@ -112,7 +112,7 @@ de.xbefund
 ├── engine/                     Prüfung (Mustang, KoSIT, Zusammenführung)
 ├── model/                      Ergebnis-Datentypen (Records/Enums)
 ├── preview/                    Rechnungsvorschau, Anhänge, PDF der Vorschau
-├── report/                     HTML-Prüfbericht, Sammelausgabe
+├── report/                     Prüfbericht (PDF, HTML), Sammelausgabe
 ├── update/                     Versionsabfrage (GitHub, Maven Central)
 └── ui/                         Swing-Oberfläche
 ```
@@ -261,7 +261,8 @@ Danach liest `MainWindow.run` das XML (UTF‑8, bei Dekodierfehlern ISO‑8859�
 | Klasse | Aufgabe |
 |---|---|
 | [`HtmlReport`](../src/main/java/de/xbefund/report/HtmlReport.java) | Ein eigenständiges HTML-Dokument ohne externe Ressourcen: Urteile (Gesamt, Mustang, KoSIT), Zähler, **Prüfumgebung** (Zeitpunkt, Datei, App-/Mustang-/KoSIT-/Konfigurations-/Regelversionen), Befundtabelle. Alle Texte werden HTML-maskiert. |
-| [`BatchExport`](../src/main/java/de/xbefund/report/BatchExport.java) | Sammelausgabe: je Rechnung `<Name>_Pruefbericht.html` und `<Name>_Vorschau.pdf` in einen Zielordner (siehe [6.5](#65-sammelausgabe)). Prüft nicht erneut, sondern verwendet vorhandene Ergebnisse. |
+| [`PdfReport`](../src/main/java/de/xbefund/report/PdfReport.java) | Derselbe Bericht als A4-PDF per XSL-FO; Seitenrahmen und FOP-Aufruf kommen aus `PreviewPdf` (`openDocument`, `render`). Tabellenkopf auf jeder Seite, überlange Befunde brechen um. Inhaltliche Änderungen immer in `HtmlReport` **und** `PdfReport` nachziehen. |
+| [`BatchExport`](../src/main/java/de/xbefund/report/BatchExport.java) | Sammelausgabe: je Rechnung `<Name>_Pruefbericht.pdf` und `<Name>_Vorschau.pdf` in einen Zielordner (siehe [6.5](#65-sammelausgabe)). Prüft nicht erneut, sondern verwendet vorhandene Ergebnisse. |
 
 ### 5.6 `update` – Versionsabfrage
 
@@ -361,7 +362,7 @@ Detailliert in [batch-export.md](batch-export.md); hier die technischen Kernpunk
 - **Einfrieren:** `BatchExportRequest.choose` kopiert die Auswahl, bevor der Ordnerdialog erscheint; Abbruch erzeugt nichts.
 - **Namensbildung** (`BatchExport.safeBase`): Erweiterung entfernen, NFC-Normalisierung, Steuerzeichen und `<>:"/\|?*` → `_`, Randpunkte/-leerzeichen entfernen, Windows-Gerätenamen (`CON`, `COM1`, …) mit `_` voranstellen, Begrenzung auf **120 UTF-8-Bytes** ohne Codepoints zu zerschneiden; leer → `Rechnung`.
 - **Konflikte:** Vorhandene Namen werden NFC-normalisiert und case-insensitiv verglichen; neue Namen werden mit `Files.createFile` (`CREATE_NEW`) **reserviert**, Zähler `_2`, `_3`, … vor der Endung. Bestehende Dateien werden nie überschrieben.
-- **Zweistufiges Schreiben:** Der Generator (`HtmlReport.build` bzw. `PreviewPdf.write`) schreibt zuerst in eine temporäre Datei `.xbefund-ausgabe-*.tmp` im Zielordner; erst danach wird der Name reserviert und der Inhalt übertragen. So kann die Fehlerbereinigung des PDF-Generators keinen fremden Namen treffen.
+- **Zweistufiges Schreiben:** Der Generator (`PdfReport.write` bzw. `PreviewPdf.write`) schreibt zuerst in eine temporäre Datei `.xbefund-ausgabe-*.tmp` im Zielordner; erst danach wird der Name reserviert und der Inhalt übertragen. So kann die Fehlerbereinigung des PDF-Generators keinen fremden Namen treffen.
 - **Fehlerisolation:** Jede Ausgabedatei wird einzeln behandelt; ein Fehler stoppt weder die Rechnung noch die übrigen. Eine Rechnung zählt nur als erfolgreich, wenn **beide** Dateien vorliegen; Teilergebnisse bleiben erhalten.
 - Es gibt **keinen zweiten Renderer**: dieselben Generatoren wie bei der Einzelausgabe.
 - **Fortschritt:** Rückmeldung je Rechnung an die Statusleiste über `SwingWorker.publish`.
@@ -406,7 +407,7 @@ EN 16931 und XRechnung verlangen das Leistungsdatum nicht (BT-72, BT-73/74 sind 
 | Rechnungsvorschau | Strg/⌘+2 | HTML-Vorschau (`PreviewHtml`) |
 | Anhänge (n) | Strg/⌘+3 | `AttachmentsPanel` |
 
-Weitere Kürzel: Strg/⌘+O Öffnen, Strg/⌘+S HTML-Bericht, Strg/⌘+P Vorschau-PDF, Strg/⌘+0 Aufteilung zurücksetzen, F1 Über, Entf entfernt markierte Einträge aus der Liste. Dateien lassen sich per Drag & Drop auf Fenster, Liste, Tabelle, XML-, Detail- und Vorschaufeld ziehen.
+Weitere Kürzel: Strg/⌘+O Öffnen, Strg/⌘+S Prüfbericht, Strg/⌘+P Vorschau-PDF, Strg/⌘+0 Aufteilung zurücksetzen, F1 Über, Entf entfernt markierte Einträge aus der Liste. Dateien lassen sich per Drag & Drop auf Fenster, Liste, Tabelle, XML-, Detail- und Vorschaufeld ziehen.
 
 **Zustand je Datei (`Entry`):** `result` *oder* `error`; solange beides `null` ist, gilt der Eintrag als `pending()` (Prüfung läuft). Außerdem `xmlRaw`, `xmlText`, `index`, `preview`/`previewError`, `attachments`. Der Worker-Thread schreibt diese Felder, die UI liest sie nach `invokeLater` – die Felder sind **nicht** `volatile`; die Sichtbarkeit ergibt sich aus der `invokeLater`-Übergabe nach dem Schreiben.
 
@@ -417,9 +418,9 @@ Weitere Kürzel: Strg/⌘+O Öffnen, Strg/⌘+S HTML-Bericht, Strg/⌘+P Vorscha
 
 **Filter:** Schwere (Alle / Fehler und Warnungen / Nur Fehler), Prüfer (Alle / Mustang / KoSIT), Freitext über Regel-ID und Meldung. Standardsortierung: Schwere absteigend.
 
-**Buttons und Menüs** spiegeln ihren Zustand per `PropertyChangeListener("enabled")`: Der HTML-Bericht ist ab vorliegendem Ergebnis aktiv, „XML speichern“ ab vorliegendem XML, „Vorschau als PDF“ ab vorliegender Vorschau, die Sammelausgabe nur bei nicht leerer Auswahl ohne laufende Prüfung und ohne laufende Sammelausgabe (`batchBusy`).
+**Buttons und Menüs** spiegeln ihren Zustand per `PropertyChangeListener("enabled")`: Der Prüfbericht ist ab vorliegendem Ergebnis aktiv, „XML speichern“ ab vorliegendem XML, „Vorschau als PDF“ ab vorliegender Vorschau, die Sammelausgabe nur bei nicht leerer Auswahl ohne laufende Prüfung und ohne laufende Sammelausgabe (`batchBusy`).
 
-**Dialoge zum Speichern** (`chooseSaveFile`) merken den letzten Ordner (`lastDir`, nur in der Sitzung), fragen vor dem Überschreiben nach und bieten nach HTML/PDF das Öffnen an.
+**Dialoge zum Speichern** (`chooseSaveFile`) merken den letzten Ordner (`lastDir`, nur in der Sitzung), fragen vor dem Überschreiben nach und bieten nach Bericht und Vorschau das Öffnen an. `chooseReportFile` bietet die Dateitypen aus [`ReportFormat`](../src/main/java/de/xbefund/ui/ReportFormat.java) an (PDF vorausgewählt); ein Wechsel tauscht die Endung, eine eingetippte Endung `.pdf`/`.html` hat Vorrang.
 
 **Test-Haken:** Package-private Methoden `horizontalSplit()`, `selectTab(int)`, `scrollPreview(double)` existieren nur für die Snapshot-Hilfsprogramme in `src/test`.
 
@@ -478,6 +479,8 @@ Laufen mit `mvn package`/`mvn test`.
 | `ServiceDateCheckTest` | Leistungsdatum: BT-72, Zeitraum am Kopf und nur an der Position, Betragsgrenze 250 EUR, Vorausrechnung, Freitext-Hinweis, Datum nach Rechnungsdatum, UBL |
 | `PeppolCheckTest` | Peppol-Erkennung an BT-24 in UBL und CII, andere Dokumente und kaputtes XML |
 | `HtmlReportTest` | der Bericht enthält die Prüfumgebung mit allen Versionen und den Haftungshinweis |
+| `PdfReportTest` | Inhalt des PDF-Berichts, 300 Befunde und überlange Texte bleiben vollständig und im Satzspiegel |
+| `ReportFormatTest` | Dateityp und Endung im Speichern-Dialog |
 | `XmlLineIndexTest` | Fundstelle → Zeile: Position und Präfixe, Rückfall auf Vorfahren, Attribute, kaputtes XML/leere Fundstelle |
 | `UpdateCheckTest` | Versionsvergleich (auch Datums-Tags), „alles aktuell“, neuere Versionen, lokal neuer als veröffentlicht, fehlender Release-Vermerk, Ausfall einer einzelnen Quelle, unlesbare Antworten – mit Attrappe als `Source` |
 | `BatchExportTest`, `BatchExportSelectionTest` | Namen, Konflikte, Fehlerisolation, Auswahl-/Abbruchlogik |
@@ -613,7 +616,7 @@ Neuer Abschnitt: `Spec.fields(...)` bzw. `Spec.table(...)` in der gewünschten R
 1. `Source` um den neuen Eintrag erweitern.
 2. Engine-Klasse analog zu `MustangEngine`/`KositEngine` schreiben, die `List<Finding>` und ein `Verdict` liefert.
 3. `InvoiceValidator.validate` um den Schritt erweitern, das Gesamturteil und `ValidationResult` (neues Urteilsfeld) anpassen.
-4. UI: Badge, Prüfer-Filter (`sourceFilter`), `HtmlReport.badge`, CLI-Ausgabe (`Main.print`) und Regression (`describe`: Anfangsbuchstabe der Quelle muss eindeutig bleiben) nachziehen; Baseline neu erzeugen.
+4. UI: Badge, Prüfer-Filter (`sourceFilter`), `HtmlReport.badge`, `PdfReport.badge`, CLI-Ausgabe (`Main.print`) und Regression (`describe`: Anfangsbuchstabe der Quelle muss eindeutig bleiben) nachziehen; Baseline neu erzeugen.
 
 ### 13.4 Neue Prüfregeln, neuer KoSIT-Validator, neuer Mustang
 

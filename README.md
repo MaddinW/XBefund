@@ -7,7 +7,7 @@
 
 - **Mustang** (ZUGFeRD/Factur-X bis Version 2.6, PDF/A-3, EN 16931) als Bibliothek
 - **KoSIT-Validator** mit der XRechnung-Prüfkonfiguration (UBL und CII), läuft als eigener Prozess
-- Ergebnis je Prüfer getrennt; Sprung von jedem Befund zur Stelle im XML; HTML-Prüfbericht
+- Ergebnis je Prüfer getrennt; Sprung von jedem Befund zur Stelle im XML; Prüfbericht als PDF oder HTML
 - Peppol-BIS-Billing-Rechnungen werden erkannt; die Peppol-Regeln selbst werden noch nicht vollständig geprüft
 - Rechnungsvorschau mit den Daten der Rechnung, gegliedert nach EN 16931 (BT-/BG-Nummern), auch als PDF
 
@@ -40,7 +40,7 @@ Prüfungen; noch laufende Prüfungen bleiben ausgenommen. Strg+A/⌘A gilt dafü
 wenn die Dateiliste den Fokus hat. Die Einzelansicht folgt dem fokussierten ausgewählten Eintrag.
 
 „Sammelausgabe…“ fragt genau einmal nach einem Zielordner und erzeugt pro Rechnung
-`<Quelldateiname>_Pruefbericht.html` und `<Quelldateiname>_Vorschau.pdf`. Die bisherigen
+`<Quelldateiname>_Pruefbericht.pdf` und `<Quelldateiname>_Vorschau.pdf`. Die bisherigen
 Einzel-Ausgaben bleiben verfügbar. Namen werden plattformneutral bereinigt und bei
 Konflikten mit `_2`, `_3` usw. ergänzt; bestehende Dateien werden nicht überschrieben.
 Die Verarbeitung läuft im Hintergrund. Fehlt eine Vorschau oder tritt ein Ausgabefehler

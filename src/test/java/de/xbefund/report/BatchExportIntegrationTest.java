@@ -44,11 +44,7 @@ class BatchExportIntegrationTest {
         assertEquals(0, summary.failed());
         assertEquals(2, summary.files().size());
         for (Path output : summary.files()) {
-            if (output.toString().endsWith(".html")) {
-                assertEquals(HtmlReport.build(result, versions), Files.readString(output));
-            } else {
-                try (var document = Loader.loadPDF(output.toFile())) { assertTrue(document.getNumberOfPages() > 0); }
-            }
+            try (var document = Loader.loadPDF(output.toFile())) { assertTrue(document.getNumberOfPages() > 0); }
         }
     }
 }

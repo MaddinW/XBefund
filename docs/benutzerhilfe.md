@@ -224,11 +224,13 @@ Alle Speicheraktionen finden Sie in der Werkzeugleiste und im Menü **Datei**. S
 
 | Aktion | Ergebnis | Vorgeschlagener Name | Verfügbar, sobald … |
 |---|---|---|---|
-| **Bericht (HTML) speichern…** (Strg+S / ⌘S) | eigenständige HTML-Datei, in jedem Browser lesbar | `<Name>-Pruefbericht.html` | die Prüfung abgeschlossen ist |
+| **Prüfbericht speichern…** (Strg+S / ⌘S) | A4-PDF, im Dialog unter **Dateityp** alternativ eine eigenständige HTML-Datei | `<Name>-Pruefbericht.pdf` | die Prüfung abgeschlossen ist |
 | **Vorschau als PDF…** (Strg+P / ⌘P) | A4-PDF der Rechnungsvorschau | `<Name>-Vorschau.pdf` | eine Vorschau vorliegt |
 | **XML speichern…** | das Rechnungs-XML, bei PDF das eingebettete, **unverändert** | `<Name>.xml` | XML vorliegt |
 
-Der **HTML-Prüfbericht** enthält:
+**PDF oder HTML?** PDF eignet sich zum Weitergeben, Ablegen und Drucken. Aus HTML lassen sich lange Regeltexte und XML-Pfade leichter kopieren. Der Inhalt ist gleich.
+
+Der **Prüfbericht** enthält:
 
 - die Urteile (Gesamt, Mustang, KoSIT) und die Zähler,
 - die **Prüfumgebung**: Zeitpunkt, Dateipfad, Version von XBefund, von Mustang, KoSIT, der Prüfkonfiguration und der Regelwerke EN 16931 und XRechnung,
@@ -247,7 +249,7 @@ Wenn Sie zu vielen Rechnungen Bericht **und** Vorschau brauchen, geht das in ein
    „Alle geprüften“ umfasst alle **abgeschlossenen** Prüfungen, auch ungültige und fehlgeschlagene. Noch laufende bleiben außen vor.
 2. **Sammelausgabe…** wählen. Sie werden **einmal** nach dem Zielordner gefragt; Abbrechen erzeugt nichts. Beim nächsten Mal öffnet der Dialog im übergeordneten Ordner des zuletzt gewählten Ziels.
 3. XBefund erzeugt je Rechnung zwei Dateien:
-   - `<Quelldateiname>_Pruefbericht.html`
+   - `<Quelldateiname>_Pruefbericht.pdf`
    - `<Quelldateiname>_Vorschau.pdf`
 4. Eine **Zusammenfassung** nennt, wie viele Rechnungen ausgewählt, vollständig oder unvollständig/fehlgeschlagen waren, mit den Ursachen.
 
@@ -286,7 +288,7 @@ Unter macOS steht ⌘ statt Strg.
 | Kürzel | Aktion |
 |---|---|
 | Strg+O | Rechnungen öffnen |
-| Strg+S | Prüfbericht (HTML) speichern |
+| Strg+S | Prüfbericht speichern (PDF oder HTML) |
 | Strg+P | Vorschau als PDF speichern |
 | Strg+1 / Strg+2 / Strg+3 | Reiter Prüfergebnis / Rechnungsvorschau / Anhänge |
 | Strg+0 | Aufteilung zurücksetzen |

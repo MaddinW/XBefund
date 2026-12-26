@@ -53,13 +53,17 @@ public final class PreviewPdf {
      * @param appInfo   z. B. "XBefund 0.1.0" (Anzeige im Fuß)
      */
     public static void write(InvoiceView view, String fileName, String appInfo, Path target) throws IOException {
+        render(buildFo(view, fileName, appInfo), "Rechnung " + view.number(), appInfo, target);
+    }
+
+    /** Setzt ein XSL-FO-Dokument als PDF; bei Fehlern bleibt keine unvollständige Datei zurück. */
+    public static void render(String fo, String title, String appInfo, Path target) throws IOException {
         FOP_LOG.setLevel(Level.SEVERE);
-        String fo = buildFo(view, fileName, appInfo);
         try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
             FopFactory factory = new FopConfParser(new ByteArrayInputStream(fopConfig().getBytes(StandardCharsets.UTF_8)),
                     new File(".").toURI()).getFopFactoryBuilder().build();
             FOUserAgent agent = factory.newFOUserAgent();
-            agent.setTitle("Rechnung " + view.number());
+            agent.setTitle(title);
             agent.setCreator(appInfo);
             Fop fop = factory.newFop(MimeConstants.MIME_PDF, agent, out);
             // Die JDK-Implementierung: Saxon (von Mustang) ist hier nicht nötig
@@ -106,33 +110,8 @@ public final class PreviewPdf {
 
     static String buildFo(InvoiceView view, String fileName, String appInfo) {
         StringBuilder sb = new StringBuilder(32768);
-        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-                .append("<fo:root xmlns:fo=\"http://www.w3.org/1999/XSL/Format\" font-family=\"Noto Sans\" font-size=\"9pt\" color=\"")
-                .append(INK).append("\">")
-                .append("<fo:layout-master-set><fo:simple-page-master master-name=\"A4\" page-width=\"210mm\" page-height=\"297mm\" ")
-                .append("margin-top=\"10mm\" margin-bottom=\"8mm\" margin-left=\"15mm\" margin-right=\"15mm\">")
-                .append("<fo:region-body margin-top=\"12mm\" margin-bottom=\"14mm\"/>")
-                .append("<fo:region-before extent=\"10mm\"/><fo:region-after extent=\"12mm\"/>")
-                .append("</fo:simple-page-master></fo:layout-master-set>")
-                .append("<fo:page-sequence master-reference=\"A4\">");
-
-        // Kopf: Rechnungsnummer und Datei auf jeder Seite
-        sb.append("<fo:static-content flow-name=\"xsl-region-before\"><fo:block font-size=\"8pt\" color=\"").append(GRAY)
-                .append("\" border-bottom=\"0.5pt solid #cccccc\" padding-bottom=\"2pt\">")
-                .append("Rechnung ").append(esc(view.number())).append(" · ").append(esc(fileName))
-                .append("</fo:block></fo:static-content>");
-
-        // Fuß: Hinweis, Erstellung, Seitenzahl
-        sb.append("<fo:static-content flow-name=\"xsl-region-after\"><fo:block font-size=\"7.5pt\" color=\"").append(GRAY)
-                .append("\" border-top=\"0.5pt solid #cccccc\" padding-top=\"2pt\">")
-                .append("<fo:block text-align=\"end\">Seite <fo:page-number/> von <fo:page-number-citation ref-id=\"ende\"/></fo:block>")
-                .append("<fo:block>Datenvorschau aus dem Rechnungs-XML, kein Original-Rechnungsdokument. Erstellt am ")
-                .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
-                .append(" mit ").append(esc(appInfo)).append("</fo:block>")
-                .append("<fo:block>").append(esc(AppInfo.DISCLAIMER)).append("</fo:block>")
-                .append("</fo:block></fo:static-content>");
-
-        sb.append("<fo:flow flow-name=\"xsl-region-body\">");
+        openDocument(sb, "Rechnung " + view.number() + " · " + fileName,
+                "Datenvorschau aus dem Rechnungs-XML, kein Original-Rechnungsdokument.", appInfo);
 
         sb.append("<fo:block font-size=\"16pt\" font-weight=\"bold\" color=\"").append(HEAD).append("\">Rechnung ")
                 .append(esc(view.number().isEmpty() ? "(ohne Nummer)" : view.number())).append("</fo:block>");
@@ -164,8 +143,43 @@ public final class PreviewPdf {
             }
         }
 
-        sb.append("<fo:block id=\"ende\"/></fo:flow></fo:page-sequence></fo:root>");
+        closeDocument(sb);
         return sb.toString();
+    }
+
+    /** A4-Seite mit Kopfzeile sowie Fußzeile aus Hinweis, Erstellung, Haftungshinweis und Seitenzahl; danach folgt der Inhalt. */
+    public static void openDocument(StringBuilder sb, String header, String note, String appInfo) {
+        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+                .append("<fo:root xmlns:fo=\"http://www.w3.org/1999/XSL/Format\" font-family=\"Noto Sans\" font-size=\"9pt\" color=\"")
+                .append(INK).append("\">")
+                .append("<fo:layout-master-set><fo:simple-page-master master-name=\"A4\" page-width=\"210mm\" page-height=\"297mm\" ")
+                .append("margin-top=\"10mm\" margin-bottom=\"8mm\" margin-left=\"15mm\" margin-right=\"15mm\">")
+                .append("<fo:region-body margin-top=\"12mm\" margin-bottom=\"14mm\"/>")
+                .append("<fo:region-before extent=\"10mm\"/><fo:region-after extent=\"12mm\"/>")
+                .append("</fo:simple-page-master></fo:layout-master-set>")
+                .append("<fo:page-sequence master-reference=\"A4\">");
+
+        // Kopf auf jeder Seite
+        sb.append("<fo:static-content flow-name=\"xsl-region-before\"><fo:block font-size=\"8pt\" color=\"").append(GRAY)
+                .append("\" border-bottom=\"0.5pt solid #cccccc\" padding-bottom=\"2pt\">")
+                .append(esc(header))
+                .append("</fo:block></fo:static-content>");
+
+        // Fuß: Hinweis, Erstellung, Seitenzahl
+        sb.append("<fo:static-content flow-name=\"xsl-region-after\"><fo:block font-size=\"7.5pt\" color=\"").append(GRAY)
+                .append("\" border-top=\"0.5pt solid #cccccc\" padding-top=\"2pt\">")
+                .append("<fo:block text-align=\"end\">Seite <fo:page-number/> von <fo:page-number-citation ref-id=\"ende\"/></fo:block>")
+                .append("<fo:block>").append(esc(note)).append(" Erstellt am ")
+                .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
+                .append(" mit ").append(esc(appInfo)).append("</fo:block>")
+                .append("<fo:block>").append(esc(AppInfo.DISCLAIMER)).append("</fo:block>")
+                .append("</fo:block></fo:static-content>");
+
+        sb.append("<fo:flow flow-name=\"xsl-region-body\">");
+    }
+
+    public static void closeDocument(StringBuilder sb) {
+        sb.append("<fo:block id=\"ende\"/></fo:flow></fo:page-sequence></fo:root>");
     }
 
     private static void heading(StringBuilder sb, Block block) {
@@ -274,7 +288,7 @@ public final class PreviewPdf {
      * Schützt XML-Zeichen, entfernt Steuerzeichen und setzt in sehr langen Wörtern (IBAN-Listen,
      * URLs) Umbruchstellen, weil FOP Wörter sonst nicht trennt und über den Rand schreibt.
      */
-    static String esc(String s) {
+    public static String esc(String s) {
         StringBuilder sb = new StringBuilder(s.length() + 8);
         int run = 0;
         for (int i = 0; i < s.length(); i++) {

@@ -15,11 +15,14 @@ import de.xbefund.preview.InvoiceView;
 import de.xbefund.preview.PreviewHtml;
 import de.xbefund.preview.PreviewPdf;
 import de.xbefund.report.HtmlReport;
+import de.xbefund.report.PdfReport;
 import de.xbefund.report.BatchExport;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.filechooser.FileFilter;
+import javax.swing.plaf.basic.BasicFileChooserUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.BadLocationException;
@@ -53,6 +56,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.OptionalInt;
 import java.util.concurrent.ExecutorService;
@@ -124,7 +130,7 @@ public final class MainWindow extends JFrame {
     private final JTextArea lineNumbers = new JTextArea();
     private final JLabel statusLabel = new JLabel(" ");
 
-    private final JButton exportButton = new JButton("Bericht (HTML) speichern…");
+    private final JButton exportButton = new JButton("Prüfbericht speichern…");
     private final JButton saveXmlButton = new JButton("XML speichern…");
     private final JButton pdfButton = new JButton("Vorschau als PDF…");
     private final JButton selectAllButton = new JButton("Alle geprüften auswählen");
@@ -197,7 +203,7 @@ public final class MainWindow extends JFrame {
         JMenuItem selectAll = item("Alle geprüften auswählen", null, this::selectAllChecked);
         file.add(selectAll);
         file.addSeparator();
-        JMenuItem export = item("Bericht (HTML) speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_S, ctrl), this::exportReport);
+        JMenuItem export = item("Prüfbericht speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_S, ctrl), this::exportReport);
         JMenuItem xml = item("XML speichern…", null, this::saveXml);
         JMenuItem pdf = item("Rechnungsvorschau als PDF speichern…", KeyStroke.getKeyStroke(KeyEvent.VK_P, ctrl), this::exportPdf);
         file.add(export);
@@ -899,20 +905,48 @@ public final class MainWindow extends JFrame {
             return;
         }
         String base = entry.file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
-        File target = chooseSaveFile(base + "-Pruefbericht.html");
+        File target = chooseReportFile(base + "-Pruefbericht.pdf");
         if (target == null) {
             return;
         }
-        try {
-            Files.writeString(target.toPath(), HtmlReport.build(entry.result, versions), StandardCharsets.UTF_8);
-            statusLabel.setText("Bericht gespeichert: " + target);
-            if (JOptionPane.showConfirmDialog(this, "Bericht gespeichert. Jetzt im Browser öffnen?", "Bericht",
-                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().browse(target.toURI());
+        ValidationResult result = entry.result;
+        boolean pdf = ReportFormat.of(target.getName()) == ReportFormat.PDF;
+        statusLabel.setText("Prüfbericht wird erzeugt …");
+        exportButton.setEnabled(false);
+        // FOP braucht beim ersten Aufruf einige Sekunden: nicht auf dem Oberflächen-Thread
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                if (pdf) {
+                    PdfReport.write(result, versions, target.toPath());
+                } else {
+                    Files.writeString(target.toPath(), HtmlReport.build(result, versions), StandardCharsets.UTF_8);
+                }
+                return null;
             }
-        } catch (IOException e) {
-            error("Bericht konnte nicht gespeichert werden:\n" + e.getMessage());
-        }
+
+            @Override
+            protected void done() {
+                Entry current = currentEntry();
+                exportButton.setEnabled(current != null && current.result != null);
+                try {
+                    get();
+                    statusLabel.setText("Prüfbericht gespeichert: " + target);
+                    if (JOptionPane.showConfirmDialog(MainWindow.this, "Prüfbericht gespeichert. Jetzt öffnen?", "Prüfbericht",
+                            JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                        if (pdf) {
+                            Desktop.getDesktop().open(target);
+                        } else {
+                            Desktop.getDesktop().browse(target.toURI());
+                        }
+                    }
+                } catch (Exception e) {
+                    Throwable cause = e.getCause() == null ? e : e.getCause();
+                    statusLabel.setText("Prüfbericht konnte nicht gespeichert werden");
+                    error("Der Prüfbericht konnte nicht gespeichert werden:\n" + cause.getMessage());
+                }
+            }
+        }.execute();
     }
 
     private void exportPdf() {
@@ -978,11 +1012,36 @@ public final class MainWindow extends JFrame {
     private File chooseSaveFile(String suggestedName) {
         JFileChooser fc = new JFileChooser(lastDir);
         fc.setSelectedFile(new File(lastDir, suggestedName));
+        return showSaveDialog(fc, f -> f);
+    }
+
+    /** Speichern-Dialog mit den Dateitypen PDF (vorausgewählt) und HTML. */
+    private File chooseReportFile(String suggestedName) {
+        JFileChooser fc = new JFileChooser(lastDir);
+        Map<FileFilter, ReportFormat> formats = new LinkedHashMap<>();
+        for (ReportFormat f : ReportFormat.values()) {
+            formats.put(f.filter(), f);
+        }
+        fc.setAcceptAllFileFilterUsed(false);
+        formats.keySet().forEach(fc::addChoosableFileFilter);
+        fc.setFileFilter(formats.keySet().iterator().next());
+        fc.setSelectedFile(new File(lastDir, suggestedName));
+        fc.addPropertyChangeListener(JFileChooser.FILE_FILTER_CHANGED_PROPERTY, e -> {
+            // Der Wechsel verwirft die Auswahl; den eingetippten Namen kennt nur noch das Textfeld
+            String typed = fc.getUI() instanceof BasicFileChooserUI ui ? ui.getFileName() : null;
+            String name = new File(typed == null || typed.isBlank() ? suggestedName : typed).getName();
+            SwingUtilities.invokeLater(() ->
+                    fc.setSelectedFile(new File(fc.getCurrentDirectory(), formats.get(fc.getFileFilter()).rename(name))));
+        });
+        return showSaveDialog(fc, f -> formats.get(fc.getFileFilter()).complete(f));
+    }
+
+    private File showSaveDialog(JFileChooser fc, UnaryOperator<File> complete) {
         if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return null;
         }
         lastDir = fc.getCurrentDirectory();
-        File f = fc.getSelectedFile();
+        File f = complete.apply(fc.getSelectedFile());
         if (f.exists() && JOptionPane.showConfirmDialog(this, f.getName() + " existiert bereits. Überschreiben?",
                 "Speichern", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return null;

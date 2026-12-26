@@ -35,13 +35,15 @@ class BatchExportTest {
         return BatchExport.write(List.of(items), directory, VERSIONS, text -> { });
     }
 
-    @Test void eineAuswahlErzeugtVorhandenenHtmlBerichtUndPdfVorschau() throws Exception {
+    @Test void eineAuswahlErzeugtPdfBerichtUndPdfVorschau() throws Exception {
         var invoice = item("Rechnung_4711.xml");
         var summary = write(invoice);
         assertEquals(1, summary.selected());
         assertEquals(1, summary.successful());
         assertEquals(0, summary.failed());
-        assertEquals(HtmlReport.build(invoice.result(), VERSIONS), Files.readString(directory.resolve("Rechnung_4711_Pruefbericht.html")));
+        try (var pdf = Loader.loadPDF(directory.resolve("Rechnung_4711_Pruefbericht.pdf").toFile())) {
+            assertTrue(new PDFTextStripper().getText(pdf).contains("Prüfbericht: Rechnung_4711.xml"));
+        }
         try (var pdf = Loader.loadPDF(directory.resolve("Rechnung_4711_Vorschau.pdf").toFile())) {
             assertTrue(new PDFTextStripper().getText(pdf).contains("RE-2026-001"));
         }
@@ -51,29 +53,29 @@ class BatchExportTest {
         var summary = write(item("eins.xml"), item("zwei.pdf"), item("drei.xml"));
         assertEquals(3, summary.successful());
         assertEquals(6, summary.files().size());
-        assertTrue(Files.exists(directory.resolve("zwei_Pruefbericht.html")));
+        assertTrue(Files.exists(directory.resolve("zwei_Pruefbericht.pdf")));
         assertTrue(Files.exists(directory.resolve("drei_Vorschau.pdf")));
     }
 
     @Test void vorhandeneDateienUndDoppelteBasisnamenWerdenNieUeberschrieben() throws Exception {
-        Files.writeString(directory.resolve("RE_Pruefbericht.html"), "unverändert");
+        Files.writeString(directory.resolve("RE_Pruefbericht.pdf"), "unverändert");
         Files.writeString(directory.resolve("re_vorschau.PDF"), "unverändert");
         var summary = write(item("RE.xml"), item("RE.pdf"));
         assertEquals(2, summary.successful());
-        assertEquals("unverändert", Files.readString(directory.resolve("RE_Pruefbericht.html")));
+        assertEquals("unverändert", Files.readString(directory.resolve("RE_Pruefbericht.pdf")));
         assertEquals("unverändert", Files.readString(directory.resolve("re_vorschau.PDF")));
-        assertTrue(Files.exists(directory.resolve("RE_Pruefbericht_2.html")));
-        assertTrue(Files.exists(directory.resolve("RE_Pruefbericht_3.html")));
+        assertTrue(Files.exists(directory.resolve("RE_Pruefbericht_2.pdf")));
+        assertTrue(Files.exists(directory.resolve("RE_Pruefbericht_3.pdf")));
         assertTrue(Files.exists(directory.resolve("RE_Vorschau_2.pdf")));
         assertTrue(Files.exists(directory.resolve("RE_Vorschau_3.pdf")));
     }
 
     @Test void unicodeNormalisierungVerhindertWeitereNamenskollisionen() throws Exception {
-        String decomposed = Normalizer.normalize("Köln_Pruefbericht.html", Normalizer.Form.NFD);
+        String decomposed = Normalizer.normalize("Köln_Pruefbericht.pdf", Normalizer.Form.NFD);
         Files.writeString(directory.resolve(decomposed), "bestehend");
         var summary = write(item("Köln.xml"));
         assertEquals(1, summary.successful());
-        assertTrue(Files.exists(directory.resolve("Köln_Pruefbericht_2.html")));
+        assertTrue(Files.exists(directory.resolve("Köln_Pruefbericht_2.pdf")));
         assertEquals("bestehend", Files.readString(directory.resolve(decomposed)));
     }
 
@@ -107,7 +109,7 @@ class BatchExportTest {
         assertEquals(1, summary.failed());
         assertEquals(1, summary.successful());
         assertFalse(Files.exists(directory.resolve("kaputt_Vorschau.pdf")));
-        assertTrue(Files.exists(directory.resolve("kaputt_Pruefbericht.html")));
+        assertTrue(Files.exists(directory.resolve("kaputt_Pruefbericht.pdf")));
         assertTrue(Files.exists(directory.resolve("gut_Vorschau.pdf")));
         try (var files = Files.list(directory)) { assertEquals(3, files.count(), "Keine temporären oder unvollständigen Dateien"); }
     }
