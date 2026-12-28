@@ -1,6 +1,7 @@
 # macOS-Verteilung: technische Vorbereitung
 
-Stand: 07.11.2026. Lokaler Kandidat 1.0.1, ARM64, Temurin 21.0.13 und Maven 3.9.11.
+Stand: 28.12.2026. Lokaler Kandidat 1.3.0, ARM64, Temurin 21.0.13.
+Die Detailnachweise weiter unten stammen, soweit nicht anders angegeben, vom Kandidaten 1.0.1 (07.11.2026).
 Ergebnis: `dist/macos/XBefund.app`. Keine Developer-ID-Signierung,
 Notarisierung, Dateizuordnung, Open-File-Integration, DMG-/PKG-Erstellung oder Veröffentlichung.
 
@@ -10,8 +11,9 @@ Notarisierung, Dateizuordnung, Open-File-Integration, DMG-/PKG-Erstellung oder V
 |---|---:|---:|---:|---:|---:|
 | Bestehendes Bundle 0.1.0, vor Änderungen | 206 | 206 | 0 | 0 | 0 |
 | Neues Bundle 1.0.1 | 206 | 206 | 0 | 0 | 0 |
+| XBefund 1.3.0 (28.12.2026, Referenz aus 1.3.0) | 206 | 206 | 0 | 0 | 0 |
 
-Die Referenz `regression/baseline.tsv`, Prüfregeln und Validierungslogik wurden nicht verändert.
+Für 1.0.1 wurden die Referenz `regression/baseline.tsv`, Prüfregeln und Validierungslogik nicht verändert.
 Erfolg bedeutet Gleichheit zur gespeicherten Referenz, nicht dass alle Testrechnungen gültig sind.
 Die Suite enthält absichtlich kaputte XML-/PDF-Dateien. Eine XML-Parsermeldung zu einer
 fehlerhaften Entity tritt auch bei erfolgreicher Regression auf. Sie ist kein neuer
@@ -85,9 +87,9 @@ müssen passende weitere OFL-Schriften gezielt ergänzt und getestet werden.
 
 ## Gemeinsame Versionierung
 
-`pom.xml` enthält als einzige Versionsquelle `1.0.1`. AppInfo liest die Version aus den
+`pom.xml` ist die einzige Versionsquelle (derzeit `1.3.0`). AppInfo liest die Version aus den
 Maven-Metadaten des gebauten JAR. Windows-jpackage und macOS-jpackage lesen dieselbe POM.
-`CFBundleShortVersionString` und `CFBundleVersion` sind nachweislich beide `1.0.1`.
+`CFBundleShortVersionString` und `CFBundleVersion` sind nachweislich beide `1.3.0`.
 Der macOS-spezifische Override `MAC_APP_VERSION` wurde entfernt.
 
 Die Version liegt oberhalb des ersten lokalen Bundle-Stands 1.0.0; die Wahl ist eine
