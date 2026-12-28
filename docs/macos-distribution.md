@@ -139,6 +139,21 @@ dist/macos/XBefund.app/Contents/runtime/Contents/Home/bin/java \
   samples/xrechnung-testsuite/src/test/business-cases/standard/03.01a-INVOICE_ubl.xml
 ```
 
+## ZIP für das GitHub-Release
+
+`packaging/package-macos.sh` signiert das fertige Bundle zum Schluss ad hoc und prüft die
+Signatur. Ohne diesen Schritt ist sie durch die nachträglich kopierten Dateien ungültig, und
+macOS kann die App nach einem Download als beschädigt melden. Gatekeeper blockiert den ersten
+Start trotzdem, bis Nutzer ihn unter „Datenschutz & Sicherheit“ mit „Dennoch öffnen“ freigeben.
+
+```sh
+ditto -c -k --norsrc --noextattr --keepParent dist/macos/XBefund.app dist/macos/XBefund-1.3.0-macos-arm64.zip
+shasum -a 256 dist/macos/XBefund-1.3.0-macos-arm64.zip
+```
+
+Geprüft am 28.12.2026 mit dem entpackten ZIP: Signatur gültig, Regression 206/206,
+Smoke-Test 4/4, App startet. Der Download auf einem anderen Mac wurde nicht getestet.
+
 ## Spätere Signierung und Notarisierung
 
 Bereits vorhanden: feste Bundle-ID `de.xbefund.app`, gemeinsame numerische Version,

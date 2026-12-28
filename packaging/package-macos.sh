@@ -32,7 +32,7 @@ BUILD="$(mktemp -d "$ROOT/build/macos/package.XXXXXX")"
 INPUT="$BUILD/input"
 mkdir -p "$INPUT"
 
-echo '1/4 Maven-Build einschließlich Tests'
+echo '1/5 Maven-Build einschließlich Tests'
 # Maven räumt target/lib nicht auf; sonst lägen nach einem Update alte und neue JARs nebeneinander.
 rm -rf "$ROOT/target/lib"
 "$MVN" -B -ntp "-Dmaven.repo.local=$ROOT/tools/m2" package
@@ -45,20 +45,20 @@ fi
 cp "$ROOT/target/xbefund.jar" "$INPUT/xbefund.jar"
 cp "$ROOT"/target/lib/*.jar "$INPUT/"
 
-echo '2/4 ARM64-Runtime mit jlink'
+echo '2/5 ARM64-Runtime mit jlink'
 # Wie unter Windows, ohne das Windows-exklusive Modul jdk.crypto.mscapi.
 MODULES='java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,java.xml,jdk.httpserver,jdk.xml.dom,jdk.unsupported,jdk.zipfs,jdk.crypto.ec'
 "$JAVA_HOME/bin/jlink" --add-modules "$MODULES" --strip-debug \
     --no-header-files --no-man-pages --compress zip-6 --output "$BUILD/runtime"
 
-echo '3/4 Lokales .app-Bundle mit jpackage'
+echo '3/5 Lokales .app-Bundle mit jpackage'
 "$JAVA_HOME/bin/jpackage" --type app-image --name XBefund --dest "$DEST" \
     --input "$INPUT" --main-jar xbefund.jar --main-class de.xbefund.Main \
     --runtime-image "$BUILD/runtime" --app-version "$VERSION" --vendor XBefund \
     --mac-package-identifier de.xbefund.app \
     --java-options '-Dxbefund.home=$APPDIR' --java-options '-Dfile.encoding=UTF-8'
 
-echo '4/4 Bundle-Inhalt prüfen'
+echo '4/5 Bundle-Inhalt prüfen'
 APP="$DEST/XBefund.app/Contents"
 # Erst nach jpackage kopieren: Sonst nimmt jpackage auch das KoSIT-JAR in den
 # Haupt-Classpath auf und hebt die beabsichtigte XML-/Saxon-Prozessisolation auf.
@@ -71,4 +71,12 @@ cp "$ROOT/src/main/resources/fonts/OFL.txt" "$APP/app/licenses/NotoSans-OFL.txt"
 test -x "$APP/runtime/Contents/Home/bin/java"
 test -f "$APP/app/libs/kosit-validator-standalone.jar"
 test -f "$APP/app/config/xrechnung/scenarios.xml"
+# Finder-Metadaten gehören nicht ins Paket.
+find "$DEST/XBefund.app" -name .DS_Store -delete
+
+echo '5/5 Ad-hoc-Signatur'
+# Das nachträgliche Kopieren macht die Signatur von jpackage ungültig; macOS meldet die App
+# nach einem Download sonst als beschädigt. Kein Ersatz für Developer ID und Notarisierung.
+codesign --force --sign - "$DEST/XBefund.app"
+codesign --verify --deep --strict "$DEST/XBefund.app"
 echo "Fertig: $DEST/XBefund.app"
