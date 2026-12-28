@@ -1,6 +1,6 @@
 # macOS-Verteilung: technische Vorbereitung
 
-Stand: 28.12.2026. Lokaler Kandidat 1.3.0, ARM64, Temurin 21.0.13.
+Stand: 28.12.2026. Lokaler Kandidat 1.3.0, ARM64, Temurin 21.0.13.1.
 Die Detailnachweise weiter unten stammen, soweit nicht anders angegeben, vom Kandidaten 1.0.1 (07.11.2026).
 Ergebnis: `dist/macos/XBefund.app`. Keine Developer-ID-Signierung,
 Notarisierung, Dateizuordnung, Open-File-Integration, DMG-/PKG-Erstellung oder Veröffentlichung.
